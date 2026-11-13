@@ -3,8 +3,11 @@
 # =============================================================================
 
 add_library(CortexMind STATIC
+        source/CortexMind/framework/Engine/AVX2/mask-runtime.cpp
         source/CortexMind/framework/Engine/AVX2/partial.cpp
-        ../source/CortexMind/framework/Engine/AVX2/mask-runtime.cpp
+        source/CortexMind/framework/Types/as_string.cpp
+        source/CortexMind/framework/Types/operator.cpp
+        source/CortexMind/framework/Types/type.cpp
 )
 
 if(CXM_IS_CUDA_AVAILABLE)
