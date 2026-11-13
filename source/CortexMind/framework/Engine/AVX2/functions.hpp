@@ -220,7 +220,7 @@ namespace cortex::_fw::avx2 {
     inline vec8f sigmoid_fast(const vec8f& x1) {
         const vec8f neg_x = neg(x1);
         const auto r0 = set1(1.0f);
-        return nr(add(r0, neg_x));
+        return nr(add(set1(1.0f), exp(neg(x1))));
     }
     [[nodiscard]]
     inline vec8f gelu(const vec8f Xx) {
