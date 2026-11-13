@@ -1,0 +1,42 @@
+# =============================================================================
+# CORTEXMIND TARGET CONFIGURATION
+# =============================================================================
+
+add_library(CortexMind STATIC
+        source/CortexMind/framework/Engine/AVX2/partial.cpp
+        ../source/CortexMind/framework/Engine/AVX2/mask-runtime.cpp
+)
+
+if(CXM_IS_CUDA_AVAILABLE)
+    target_sources(CortexMind PRIVATE
+    )
+endif()
+
+target_include_directories(CortexMind PUBLIC
+        ${CMAKE_SOURCE_DIR}/include   # header file
+        ${CMAKE_SOURCE_DIR}/source    # source files
+)
+
+target_link_libraries(CortexMind PRIVATE
+        nlohmann_json::nlohmann_json
+        TLX::TLX
+)
+
+target_include_directories(CortexMind PRIVATE ${stb_SOURCE_DIR})
+
+if(CXM_IS_CUDA_AVAILABLE)
+    target_include_directories(CortexMind PRIVATE
+            ${CUDAToolkit_INCLUDE_DIRS}
+    )
+
+    target_link_libraries(CortexMind PRIVATE
+            CUDA::cudart
+            CUDA::cublas
+            CUDA::curand
+    )
+endif()
+
+target_compile_definitions(CortexMind PUBLIC
+        $<$<BOOL:${CXM_IS_CUDA_AVAILABLE}>:CXM_IS_CUDA_AVAILABLE=1>
+        $<$<BOOL:${CXM_IS_CUDA_AVAILABLE}>:CXM_CUDA_ARCH=${CMAKE_CUDA_ARCHITECTURES}>
+)

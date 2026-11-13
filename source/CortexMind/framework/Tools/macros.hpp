@@ -1,0 +1,10 @@
+//
+// Created by muham on 13.11.2026.
+//
+
+#ifndef CORTEXMIND_FRAMEWORK_TOOLS_MACROS_HPP
+#define CORTEXMIND_FRAMEWORK_TOOLS_MACROS_HPP
+
+#define __WA_INLINE__ __forceinline
+
+#endif //CORTEXMIND_FRAMEWORK_TOOLS_MACROS_HPP
