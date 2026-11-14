@@ -13,7 +13,15 @@
 #include <cmath>
 
 namespace cortex::_fw::avx2 {
+    /**
+     * @brief Provides horizontal reduction operations on AVX2 vectors.
+     */
     struct horizontal {
+        /**
+         * @brief Calculates the sum of all eight vector elements.
+         * @param x Input vector.
+         * @return The sum of all elements.
+         */
         [[nodiscard]]
         static __WA_INLINE__ float sum(const vec8f& x) {
             const vec4f r0 = _mm256_extractf128_ps(x, 1);
@@ -23,10 +31,22 @@ namespace cortex::_fw::avx2 {
             sum = _mm_hadd_ps(sum, sum);
             return _mm_cvtss_f32(sum);
         }
+
+        /**
+         * @brief Calculates the arithmetic mean of all eight vector elements.
+         * @param x Input vector.
+         * @return The average of all elements.
+         */
         [[nodiscard]]
         static __WA_INLINE__ float mean(const vec8f& x) {
             return sum(x) / 8.f;
         }
+
+        /**
+         * @brief Finds the maximum value among all eight vector elements.
+         * @param Xx Input vector.
+         * @return The maximum element.
+         */
         [[nodiscard]]
         static __WA_INLINE__ float max(const vec8f Xx) {
             const vec4f r0 = _mm256_extractf128_ps(Xx, 1);
@@ -36,6 +56,12 @@ namespace cortex::_fw::avx2 {
             max = _mm_max_ss(max, _mm_shuffle_ps(max, max, 1));
             return _mm_cvtss_f32(max);
         }
+
+        /**
+         * @brief Finds the minimum value among all eight vector elements.
+         * @param Xx Input vector.
+         * @return The minimum element.
+         */
         [[nodiscard]]
         static __WA_INLINE__ float min(const vec8f Xx) {
             const vec4f r0 = _mm256_extractf128_ps(Xx, 1);
@@ -45,15 +71,33 @@ namespace cortex::_fw::avx2 {
             min = _mm_min_ss(min, _mm_shuffle_ps(min, min, 1));
             return _mm_cvtss_f32(min);
         }
+
+        /**
+         * @brief Calculates the L1 norm (sum of absolute values) of the vector.
+         * @param Xx Input vector.
+         * @return The L1 norm.
+         */
         [[nodiscard]]
         static __WA_INLINE__ float norm1(const vec8f Xx) {
             const vec8f abs = _mm256_andnot_ps(_mm256_set1_ps(-0.0f), Xx);
             return sum(abs);
         }
+
+        /**
+         * @brief Calculates the L2 norm (Euclidean norm) of the vector.
+         * @param Xx Input vector.
+         * @return The L2 norm.
+         */
         [[nodiscard]]
         static __WA_INLINE__ float norm2(const vec8f Xx) {
             return std::sqrt(sum(_mm256_mul_ps(Xx, Xx)));
         }
+
+        /**
+         * @brief Finds the index of the maximum element in the vector.
+         * @param Xx Input vector.
+         * @return The index of the first maximum element, ranging from 0 to 7.
+         */
         [[nodiscard]]
         static __WA_INLINE__ std::int32_t argmax(const vec8f Xx) {
             const float m = max(Xx);
@@ -61,6 +105,12 @@ namespace cortex::_fw::avx2 {
             const std::int32_t bits = cmp::mask(eqmask);
             return std::countr_zero(static_cast<std::uint32_t>(bits));
         }
+
+        /**
+         * @brief Finds the index of the minimum element in the vector.
+         * @param Xx Input vector.
+         * @return The index of the first minimum element, ranging from 0 to 7.
+         */
         [[nodiscard]]
         static __WA_INLINE__ std::int32_t argmin(const vec8f Xx) {
             const float m = min(Xx);

@@ -6,7 +6,9 @@
 
 using namespace cortex::_fw::avx2;
 
-mask::mask(const std::size_t size) : m_size(size) {}
+mask::mask(const std::size_t size) {
+    this->m_size = size;
+}
 
 mask::~mask() = default;
 

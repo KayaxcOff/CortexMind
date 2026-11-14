@@ -8,7 +8,6 @@
 #include <CortexMind/framework/Engine/AVX2/types.hpp>
 #include <CortexMind/framework/Tools/macros.hpp>
 #include <cstdint>
-#include <cwchar>
 
 namespace cortex::_fw {
     [[nodiscard]]
