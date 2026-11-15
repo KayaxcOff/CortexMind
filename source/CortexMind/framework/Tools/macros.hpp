@@ -7,4 +7,8 @@
 
 #define __WA_INLINE__ __forceinline
 
+#define CXM_MAJOR_ 2
+#define CXM_MINOR_ 0
+#define CXM_PATCH_ 0
+
 #endif //CORTEXMIND_FRAMEWORK_TOOLS_MACROS_HPP

@@ -11,6 +11,7 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Types/type.cpp
         source/CortexMind/framework/Tensor/view.cpp
         source/CortexMind/framework/Types/size.cpp
+        source/CortexMind/tools/version.cpp
 )
 
 if(CXM_IS_CUDA_AVAILABLE)
