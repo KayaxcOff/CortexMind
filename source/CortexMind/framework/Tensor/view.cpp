@@ -7,9 +7,8 @@
 
 using namespace cortex::_fw;
 
-TensorView::TensorView(std::byte *data, const std::size_t size, tlx::vec<std::int64_t, 4> shape, tlx::vec<std::int64_t, 4> stride, const DType dtype) : m_shape(tlx::move(shape)), m_stride(tlx::move(stride)) {
+TensorView::TensorView(std::byte *data, tlx::vec<std::int64_t, 5> shape, tlx::vec<std::int64_t, 5> stride, const DType dtype) : m_shape(tlx::move(shape)), m_stride(tlx::move(stride)) {
     this->m_data = data;
-    this->m_size = size;
     this->m_dtype = dtype;
 }
 
@@ -23,22 +22,34 @@ const std::byte *TensorView::data() const noexcept {
     return this->m_data;
 }
 
-bool TensorView::empty() const noexcept {
-    return this->m_size == 0;
+std::size_t TensorView::size() const noexcept {
+    std::size_t output = 1;
+    for (const auto& item : this->m_shape) {
+        output *= item;
+    }
+    return output;
 }
 
-std::size_t TensorView::size() const noexcept {
-    return this->m_size;
+bool TensorView::empty() const noexcept {
+    return size() == 0;
 }
 
 DType TensorView::dtype() const noexcept {
     return this->m_dtype;
 }
 
-std::vector<std::int64_t> TensorView::getShape() const noexcept {
-    return {this->m_shape.begin(), this->m_shape.end()};
+tlx::vec<std::int64_t, 5> &TensorView::getShape() noexcept {
+    return this->m_shape;
 }
 
-std::vector<std::int64_t> TensorView::getStride() const noexcept {
-    return {this->m_stride.begin(), this->m_stride.end()};
+const tlx::vec<std::int64_t, 5> &TensorView::getShape() const noexcept {
+    return this->m_shape;
+}
+
+tlx::vec<std::int64_t, 5> &TensorView::getStride() noexcept {
+    return this->m_stride;
+}
+
+const tlx::vec<std::int64_t, 5> &TensorView::getStride() const noexcept {
+    return this->m_stride;
 }

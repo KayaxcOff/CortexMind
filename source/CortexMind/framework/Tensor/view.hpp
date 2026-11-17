@@ -8,12 +8,11 @@
 #include <CortexMind/framework/Types/dtype.hpp>
 #include <tlx/vector.hpp>
 #include <cstddef>
-#include <vector>
 
 namespace cortex::_fw {
     class TensorView {
     public:
-        TensorView(std::byte* data, std::size_t size, tlx::vec<std::int64_t, 4> shape, tlx::vec<std::int64_t, 4> stride, DType dtype);
+        TensorView(std::byte* data, tlx::vec<std::int64_t, 5> shape, tlx::vec<std::int64_t, 5> stride, DType dtype);
         ~TensorView();
 
         [[nodiscard]]
@@ -27,13 +26,16 @@ namespace cortex::_fw {
         [[nodiscard]]
         DType dtype() const noexcept;
         [[nodiscard]]
-        std::vector<std::int64_t> getShape() const noexcept;
+        tlx::vec<std::int64_t, 5>& getShape() noexcept;
         [[nodiscard]]
-        std::vector<std::int64_t> getStride() const noexcept;
+        const tlx::vec<std::int64_t, 5>& getShape() const noexcept;
+        [[nodiscard]]
+        tlx::vec<std::int64_t, 5>& getStride() noexcept;
+        [[nodiscard]]
+        const tlx::vec<std::int64_t, 5>& getStride() const noexcept;
     private:
         std::byte* m_data;
-        std::size_t m_size;
-        tlx::vec<std::int64_t, 4> m_shape, m_stride;
+        tlx::vec<std::int64_t, 5> m_shape, m_stride;
         DType m_dtype;
     };
 } //namespace cortex::_fw
