@@ -11,7 +11,7 @@
 
 namespace cortex::_fw {
     [[nodiscard]]
-    __WA_INLINE__ avx2::vec8i mask8(const std::size_t n) {
+    cxm_finline avx2::vec8i mask8(const std::size_t n) {
         alignas(32) static constexpr std::int32_t mask_table[9][8] = {
             {0,  0, 0, 0, 0, 0, 0, 0},
             {-1, 0, 0, 0, 0, 0, 0, 0},

@@ -37,7 +37,7 @@ namespace cortex::_fw::avx2 {
          * @return A vector containing the loaded values.
          */
         [[nodiscard]]
-        __WA_INLINE__ vec8f load(const float* src) const {
+        cxm_finline vec8f load(const float* src) const {
             return _mm256_maskload_ps(src, CXM_MASK8(this->m_size));
         }
 
@@ -47,7 +47,7 @@ namespace cortex::_fw::avx2 {
          * @return A vector containing the converted values.
          */
         [[nodiscard]]
-        __WA_INLINE__ vec8f load(const tlx::bfloat16* src) const {
+        cxm_finline vec8f load(const tlx::bfloat16* src) const {
             return partial::load(src, this->m_size);
         }
 
@@ -57,7 +57,7 @@ namespace cortex::_fw::avx2 {
          * @return A vector containing the converted values.
          */
         [[nodiscard]]
-        __WA_INLINE__ vec8f load(const tlx::half* src) const {
+        cxm_finline vec8f load(const tlx::half* src) const {
             return partial::load(src, this->m_size);
         }
 
@@ -66,7 +66,7 @@ namespace cortex::_fw::avx2 {
          * @param dst Pointer to the destination buffer.
          * @param src Source vector.
          */
-        __WA_INLINE__ void store(float* dst, const vec8f src) const {
+        cxm_finline void store(float* dst, const vec8f src) const {
             _mm256_maskstore_ps(dst, CXM_MASK8(this->m_size), src);
         }
 
@@ -75,7 +75,7 @@ namespace cortex::_fw::avx2 {
          * @param dst Pointer to the destination buffer.
          * @param src Source vector.
          */
-        __WA_INLINE__ void store(tlx::bfloat16* dst, const vec8f src) const {
+        cxm_finline void store(tlx::bfloat16* dst, const vec8f src) const {
             partial::store(dst, src, this->m_size);
         }
 
@@ -84,14 +84,11 @@ namespace cortex::_fw::avx2 {
          * @param dst Pointer to the destination buffer.
          * @param src Source vector.
          */
-        __WA_INLINE__ void store(tlx::half* dst, const vec8f src) const {
+        cxm_finline void store(tlx::half* dst, const vec8f src) const {
             partial::store(dst, src, this->m_size);
         }
 
     private:
-        /**
-         * @brief Number of active elements in the mask.
-         */
         std::size_t m_size;
     };
 } //namespace cortex::_fw::avx2

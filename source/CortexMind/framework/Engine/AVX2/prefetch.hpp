@@ -17,7 +17,7 @@ namespace cortex::_fw::avx2 {
          * @brief Prefetches data with a non-temporal access hint.
          * @param Xx Pointer to the memory address to prefetch.
          */
-        static __WA_INLINE__ void nta(const void* __restrict Xx) {
+        static cxm_finline void nta(const void* __restrict Xx) {
             _mm_prefetch(static_cast<const char*>(Xx), _MM_HINT_NTA);
         }
 
@@ -25,7 +25,7 @@ namespace cortex::_fw::avx2 {
          * @brief Prefetches data into the first-level cache.
          * @param Xx Pointer to the memory address to prefetch.
          */
-        static __WA_INLINE__ void t0(const void* __restrict Xx) {
+        static cxm_finline void t0(const void* __restrict Xx) {
             _mm_prefetch(static_cast<const char*>(Xx), _MM_HINT_T0);
         }
 
@@ -33,7 +33,7 @@ namespace cortex::_fw::avx2 {
          * @brief Prefetches data into the second-level cache.
          * @param Xx Pointer to the memory address to prefetch.
          */
-        static __WA_INLINE__ void t1(const void* __restrict Xx) {
+        static cxm_finline void t1(const void* __restrict Xx) {
             _mm_prefetch(static_cast<const char*>(Xx), _MM_HINT_T1);
         }
 
@@ -41,7 +41,7 @@ namespace cortex::_fw::avx2 {
          * @brief Prefetches data into the third-level cache or higher.
          * @param Xx Pointer to the memory address to prefetch.
          */
-        static __WA_INLINE__ void t2(const void* __restrict Xx) {
+        static cxm_finline void t2(const void* __restrict Xx) {
             _mm_prefetch(static_cast<const char*>(Xx), _MM_HINT_T2);
         }
 
@@ -49,7 +49,7 @@ namespace cortex::_fw::avx2 {
          * @brief Prefetches data with an extended non-temporal access hint.
          * @param Xx Pointer to the memory address to prefetch.
          */
-        static __WA_INLINE__ void enta(const void* __restrict Xx) {
+        static cxm_finline void enta(const void* __restrict Xx) {
             _mm_prefetch(static_cast<const char*>(Xx), _MM_HINT_ENTA);
         }
     };

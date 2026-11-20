@@ -9,6 +9,8 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Types/as_string.cpp
         source/CortexMind/framework/Types/operator.cpp
         source/CortexMind/framework/Types/type.cpp
+        source/CortexMind/framework/Shape/operator.cpp
+        source/CortexMind/framework/Shape/shape.cpp
         source/CortexMind/framework/Tensor/view.cpp
         source/CortexMind/framework/Types/size.cpp
         source/CortexMind/tools/version.cpp

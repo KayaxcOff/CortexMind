@@ -27,7 +27,7 @@ namespace cortex::_fw::avx2 {
          * @return A vector containing the loaded values.
          */
         [[nodiscard]]
-        static __WA_INLINE__ vec8f load(const float* src) {
+        static cxm_finline vec8f load(const float* src) {
             return _mm256_maskload_ps(src, CXM_MASK8(n));
         }
 
@@ -37,7 +37,7 @@ namespace cortex::_fw::avx2 {
          * @return A vector containing the converted values.
          */
         [[nodiscard]]
-        static __WA_INLINE__ vec8f load(const tlx::bfloat16* src) {
+        static cxm_finline vec8f load(const tlx::bfloat16* src) {
             return partial::load(src, n);
         }
 
@@ -47,7 +47,7 @@ namespace cortex::_fw::avx2 {
          * @return A vector containing the converted values.
          */
         [[nodiscard]]
-        static __WA_INLINE__ vec8f load(const tlx::half* src) {
+        static cxm_finline vec8f load(const tlx::half* src) {
             return partial::load(src, n);
         }
 
@@ -56,7 +56,7 @@ namespace cortex::_fw::avx2 {
          * @param dst Pointer to the destination buffer.
          * @param src Source vector.
          */
-        static __WA_INLINE__ void store(float* dst, const vec8f src) {
+        static cxm_finline void store(float* dst, const vec8f src) {
             _mm256_maskstore_ps(dst, CXM_MASK8(n), src);
         }
 
@@ -65,7 +65,7 @@ namespace cortex::_fw::avx2 {
          * @param dst Pointer to the destination buffer.
          * @param src Source vector.
          */
-        static __WA_INLINE__ void store(tlx::bfloat16* src, const vec8f dst) {
+        static cxm_finline void store(tlx::bfloat16* src, const vec8f dst) {
             partial::store(src, dst, n);
         }
 
@@ -74,7 +74,7 @@ namespace cortex::_fw::avx2 {
          * @param dst Pointer to the destination buffer.
          * @param src Source vector.
          */
-        static __WA_INLINE__ void store(tlx::half* dst, const vec8f src) {
+        static cxm_finline void store(tlx::half* dst, const vec8f src) {
             partial::store(dst, src, n);
         }
     };
