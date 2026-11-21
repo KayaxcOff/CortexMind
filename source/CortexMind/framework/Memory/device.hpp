@@ -9,6 +9,9 @@
 #include <string>
 
 namespace cortex::_fw {
+    /**
+     * @brief Represents the device associated with a tensor.
+     */
     class TensorDevice {
     public:
         TensorDevice();
@@ -17,8 +20,18 @@ namespace cortex::_fw {
         TensorDevice(TensorDevice&&) noexcept;
         ~TensorDevice();
 
+        /**
+         * @brief Returns the device type.
+         *
+         * @return The current device type.
+         */
         [[nodiscard]]
         DeviceType type() const noexcept;
+        /**
+         * @brief Returns the device type as a string.
+         *
+         * @return String representation of the device type.
+         */
         [[nodiscard]]
         std::string ToString() const;
 

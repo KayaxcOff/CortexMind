@@ -9,6 +9,12 @@
 #include <tlx/string.hpp>
 
 namespace cortex::_fw {
+    /**
+     * @brief Converts a device type into its string representation.
+     *
+     * @param item Device type to convert.
+     * @return String representation of the device type.
+     */
     [[nodiscard]]
     tlx::vstring as_string(DeviceType item);
 } //namespace cortex::_fw

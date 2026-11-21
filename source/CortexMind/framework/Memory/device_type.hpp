@@ -8,10 +8,13 @@
 #include <cstdint>
 
 namespace cortex::_fw {
+    /**
+     * @brief Specifies the device type used for tensor operations.
+     */
     enum class DeviceType : std::uint8_t {
-        kUNK,
-        kHOST,
-        kCUDA
+        kUNK,  ///< Unknown or unspecified device.
+        kHOST, ///< Host CPU device.
+        kCUDA  ///< NVIDIA CUDA device.
     };
 } //namespace cortex::_fw
 
