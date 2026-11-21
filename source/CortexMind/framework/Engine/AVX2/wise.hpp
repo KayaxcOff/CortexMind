@@ -5,11 +5,12 @@
 #ifndef CORTEXMIND_FRAMEWORK_ENGINE_AVX2_WISE_HPP
 #define CORTEXMIND_FRAMEWORK_ENGINE_AVX2_WISE_HPP
 
-#include <CortexMind/framework/Tensor/view.hpp>
+#include <CortexMind/framework/Tensor/attribute.hpp>
 
 namespace cortex::_fw::avx2 {
     struct wise {
-        static void square(const TensorView& x1, TensorView& x3);
+        static void square(const TensorAttribute& x1, TensorAttribute& x3);
+        static void sqrt(const TensorAttribute& x1, TensorAttribute& x3);
     };
 } //namespace cortex::_fw::avx2
 

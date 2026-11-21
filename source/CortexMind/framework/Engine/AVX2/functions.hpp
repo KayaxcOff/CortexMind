@@ -104,6 +104,20 @@ namespace cortex::_fw::avx2 {
         _mm256_storeu_ps(dst, src);
     }
 
+    inline vec8f loadu(const tlx::bfloat16* src) {
+        return load(src);
+    }
+    inline vec8f loadu(const tlx::half* src) {
+        return load(src);
+    }
+
+    inline void storeu(tlx::bfloat16* dst, const vec8f& src) {
+        store(dst, src);
+    }
+    inline void storeu(tlx::half* dst, const vec8f& src) {
+        store(dst, src);
+    }
+
     /**
      * @brief Broadcasts a single-precision value across all vector elements.
      * @param value Value to broadcast.
