@@ -6,12 +6,16 @@
 
 using namespace cortex::_fw::errors;
 
-tlx::vstring cortex::_fw::errors::as_string(const Level item) {
+tlx::vstring cortex::_fw::errors::as_string(const LogLevel item) {
     switch (item) {
-        case Level::ERROR:
+        case LogLevel::kERROR:
             return "ERROR";
-        case Level::WARNING:
+        case LogLevel::kWARNING:
             return "WARNING";
+        case LogLevel::kDEFAULT:
+            return "DEFAULT";
+        case LogLevel::kRESET:
+            return "RESET";
         default:
             return "UNKNOWN";
     }

@@ -7,6 +7,7 @@
 
 #include <CortexMind/framework/Memory/device_type.hpp>
 #include <CortexMind/framework/Shape/shape.hpp>
+#include <CortexMind/framework/Tools/Errors/functions.hpp>
 #include <CortexMind/framework/Types/dtype.hpp>
 #include <CortexMind/framework/Types/traits.hpp>
 #include <tlx/concepts.hpp>
@@ -20,17 +21,13 @@ namespace cortex::_fw {
         template<tlx::tmtype_like T>
         [[nodiscard]]
         T* as() noexcept {
-            if (ttype_of<T> == this->m_dtype) {
-                return nullptr;
-            }
+            errors::exitIf(ttype_of<T> != this->m_dtype, errors::DTYPE_MISMATCH);
             return reinterpret_cast<T*>(this->m_data) + this->m_shape.getOffset();
         }
         template<tlx::tmtype_like T>
         [[nodiscard]]
         const T* as() const noexcept {
-            if (ttype_of<T> == this->m_dtype) {
-                return nullptr;
-            }
+            errors::exitIf(ttype_of<T> != this->m_dtype, errors::DTYPE_MISMATCH);
             return reinterpret_cast<const T*>(this->m_data) + this->m_shape.getOffset();
         }
 

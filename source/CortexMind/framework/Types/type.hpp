@@ -18,14 +18,14 @@ namespace cortex::_fw {
         ~TensorType();
 
         [[nodiscard]]
-        DType dtype() const noexcept;
+        DType type() const noexcept;
         [[nodiscard]]
         std::string ToString() const noexcept;
 
         TensorType& operator=(const TensorType&);
         TensorType& operator=(TensorType&&) noexcept;
     private:
-        DType m_type;
+        DType m_value;
     };
 } //namespace cortex::_fw
 

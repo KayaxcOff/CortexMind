@@ -8,9 +8,11 @@
 #include <cstdint>
 
 namespace cortex::_fw::errors {
-    enum class Level : std::uint8_t {
-        ERROR,
-        WARNING
+    enum class LogLevel : std::uint8_t {
+        kERROR,
+        kWARNING,
+        kRESET,
+        kDEFAULT
     };
 } //namespace cortex::_fw::errors
 

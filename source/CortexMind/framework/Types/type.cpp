@@ -8,11 +8,11 @@
 using namespace cortex::_fw;
 
 TensorType::TensorType() {
-    this->m_type = DType::UNK;
+    this->m_value = DType::UNK;
 }
 
 TensorType::TensorType(const DType type) {
-    this->m_type = type;
+    this->m_value = type;
 }
 
 TensorType::TensorType(const TensorType &) = default;
@@ -21,10 +21,10 @@ TensorType::TensorType(TensorType &&) noexcept = default;
 
 TensorType::~TensorType() = default;
 
-DType TensorType::dtype() const noexcept {
-    return this->m_type;
+DType TensorType::type() const noexcept {
+    return this->m_value;
 }
 
 std::string TensorType::ToString() const noexcept {
-    return static_cast<std::string>(as_string(this->m_type));
+    return static_cast<std::string>(as_string(this->m_value));
 }

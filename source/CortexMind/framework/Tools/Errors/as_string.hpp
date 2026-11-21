@@ -11,7 +11,7 @@
 
 namespace cortex::_fw::errors {
     [[nodiscard]]
-    tlx::vstring as_string(Level item);
+    tlx::vstring as_string(LogLevel item);
     [[nodiscard]]
     tlx::vstring as_string(ErrType item);
 } //namespace cortex::_fw::errors

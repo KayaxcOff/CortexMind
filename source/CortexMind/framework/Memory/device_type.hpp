@@ -9,9 +9,9 @@
 
 namespace cortex::_fw {
     enum class DeviceType : std::uint8_t {
-        UNK,
-        HOST,
-        CUDA
+        kUNK,
+        kHOST,
+        kCUDA
     };
 } //namespace cortex::_fw
 
