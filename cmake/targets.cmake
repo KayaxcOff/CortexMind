@@ -13,6 +13,7 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Shape/shape.cpp
         source/CortexMind/framework/Tensor/attribute.cpp
         source/CortexMind/framework/Types/size.cpp
+        source/CortexMind/framework/Tools/Errors/as_string.cpp
         source/CortexMind/tools/version.cpp
 )
 
