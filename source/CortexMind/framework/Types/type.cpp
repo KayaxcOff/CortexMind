@@ -8,7 +8,7 @@
 using namespace cortex::_fw;
 
 TensorType::TensorType() {
-    this->m_value = DType::UNK;
+    this->m_value = DType::kUNK;
 }
 
 TensorType::TensorType(const DType type) {

@@ -45,8 +45,7 @@ TensorShape::TensorShape(TensorShape &&) noexcept = default;
 
 TensorShape::~TensorShape() = default;
 
-void TensorShape::setShape(tlx::vec<std::int64_t, 5> shape) noexcept {
-    this->m_shape = tlx::move(shape);
+void TensorShape::Init() noexcept {
     this->m_stride = compute_stride(this->m_shape);
 }
 
@@ -83,7 +82,7 @@ TensorShape TensorShape::transpose(const std::size_t a, const std::size_t b) con
 TensorShape TensorShape::slice(const std::size_t dim, const std::int64_t start, const std::int64_t end) const noexcept {
     TensorShape output = *this;
     output.m_offset += start * this->m_stride[dim];
-    output.m_shape[dim] = end;
+    output.m_shape[dim] = end - start;
     return output;
 }
 
@@ -91,7 +90,7 @@ TensorShape TensorShape::reshape(tlx::vec<std::int64_t, 5> shape) const noexcept
     TensorShape output;
 
     output.m_shape = tlx::move(shape);
-    output.m_stride = compute_stride(this->m_shape);
+    output.m_stride = compute_stride(output.m_shape);
     output.m_offset = this->m_offset;
     return output;
 }

@@ -16,6 +16,9 @@ TensorAttribute::TensorAttribute(std::byte *data, TensorShape shape, const DType
 TensorAttribute::~TensorAttribute() = default;
 
 std::size_t TensorAttribute::size() const noexcept {
+    if (this->m_shape.getShape().empty()) {
+        return 0;
+    }
     std::size_t output = 1;
     for (const auto& item : this->m_shape.getShape()) {
         output *= item;

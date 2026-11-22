@@ -7,15 +7,15 @@
 namespace cortex::_fw {
     tlx::vstring as_string(const DType item) {
         switch (item) {
-            case DType::FP32:
+            case DType::kFP32:
                 return "float32";
-            case DType::BF16:
+            case DType::kBF16:
                 return "bfloat16";
-            case DType::FP16:
+            case DType::kFP16:
                 return "float16";
-            case DType::I32:
+            case DType::kI32:
                 return "int";
-            case DType::UNK:
+            case DType::kUNK:
             default:
                 return "unknown";
         }

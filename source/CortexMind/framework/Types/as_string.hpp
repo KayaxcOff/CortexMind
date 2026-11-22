@@ -9,6 +9,12 @@
 #include <tlx/string.hpp>
 
 namespace cortex::_fw {
+    /**
+     * @brief Converts a data type into its string representation.
+     *
+     * @param item Data type to convert.
+     * @return String representation of the data type.
+     */
     [[nodiscard]]
     tlx::vstring as_string(DType item);
 } //namespace cortex::_fw

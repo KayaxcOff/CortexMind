@@ -9,6 +9,12 @@
 #include <cstddef>
 
 namespace cortex::_fw {
+    /**
+     * @brief Returns the size in bytes of a data type.
+     *
+     * @param item Data type to query.
+     * @return Size of the data type in bytes, or zero if unknown.
+     */
     [[nodiscard]]
     std::size_t sizeOf(DType item);
 } //namespace cortex::_fw

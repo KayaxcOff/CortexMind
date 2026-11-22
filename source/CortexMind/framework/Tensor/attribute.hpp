@@ -13,17 +13,41 @@
 #include <tlx/concepts.hpp>
 
 namespace cortex::_fw {
+    /**
+     * @brief Stores tensor metadata and provides access to its underlying data.
+     *
+     * Represents a tensor view by maintaining its data pointer, shape,
+     * strides, storage offset, data type, and device information.
+     */
     class TensorAttribute {
     public:
         TensorAttribute(std::byte* data, TensorShape  shape, DType dtype, DeviceType device);
         ~TensorAttribute();
 
+        /**
+         * @brief Returns a typed pointer to the tensor data.
+         *
+         * Checks whether the requested type matches the tensor data type
+         * before returning the pointer adjusted by the storage offset.
+         *
+         * @tparam T Requested element type.
+         * @return Pointer to the tensor data.
+         */
         template<tlx::tmtype_like T>
         [[nodiscard]]
         T* as() noexcept {
             errors::exitIf(ttype_of<T> != this->m_dtype, errors::DTYPE_MISMATCH);
             return reinterpret_cast<T*>(this->m_data) + this->m_shape.getOffset();
         }
+        /**
+         * @brief Returns a const typed pointer to the tensor data.
+         *
+         * Checks whether the requested type matches the tensor data type
+         * before returning the pointer adjusted by the storage offset.
+         *
+         * @tparam T Requested element type.
+         * @return Const pointer to the tensor data.
+         */
         template<tlx::tmtype_like T>
         [[nodiscard]]
         const T* as() const noexcept {
@@ -31,21 +55,56 @@ namespace cortex::_fw {
             return reinterpret_cast<const T*>(this->m_data) + this->m_shape.getOffset();
         }
 
+        /**
+         * @brief Returns the total number of elements in the tensor.
+         *
+         * @return Number of elements across all dimensions.
+         */
         [[nodiscard]]
         std::size_t size() const noexcept;
+        /**
+         * @brief Returns the number of dimensions in the tensor.
+         *
+         * @return Tensor dimensionality.
+         */
         [[nodiscard]]
         std::size_t ndim() const noexcept;
 
+        /**
+         * @brief Checks whether the tensor contains no elements.
+         *
+         * @return True if the tensor has zero elements, otherwise false.
+         */
         [[nodiscard]]
         bool empty() const noexcept;
 
+        /**
+         * @brief Returns the tensor data type.
+         *
+         * @return Tensor data type.
+         */
         [[nodiscard]]
         DType dtype() const noexcept;
+        /**
+         * @brief Returns the device associated with the tensor.
+         *
+         * @return Tensor device type.
+         */
         [[nodiscard]]
         DeviceType device() const noexcept;
 
+        /**
+         * @brief Returns the tensor dimensions.
+         *
+         * @return Reference to the shape vector.
+         */
         [[nodiscard]]
         const tlx::vec<std::int64_t, 5>& getShape() const noexcept;
+        /**
+         * @brief Returns the tensor strides.
+         *
+         * @return Reference to the stride vector.
+         */
         [[nodiscard]]
         const tlx::vec<std::int64_t, 5>& getStride() const noexcept;
     private:

@@ -9,45 +9,65 @@
 #include <tlx/concepts.hpp>
 
 namespace cortex::_fw {
-    template<tlx::tmtype_like>
+    /**
+     * @brief Maps a C++ element type to its corresponding DType.
+     *
+     * @tparam T Supported tensor element type.
+     */
+    template<tlx::tmtype_like T>
     struct TypeTraits;
 
     template<>
     struct TypeTraits<float> {
-        static constexpr auto type = DType::FP32;
+        static constexpr auto type = DType::kFP32;
     };
     template<>
     struct TypeTraits<tlx::bfloat16> {
-        static constexpr auto type = DType::BF16;
+        static constexpr auto type = DType::kBF16;
     };
     template<>
     struct TypeTraits<tlx::half> {
-        static constexpr auto type = DType::FP16;
+        static constexpr auto type = DType::kFP16;
     };
 
+    /**
+     * @brief Resolves the DType associated with a C++ type.
+     *
+     * @tparam T Supported tensor element type.
+     */
     template<tlx::tmtype_like T>
     constexpr auto ttype_of = TypeTraits<T>::type;
 
-    template<DType>
+    /**
+     * @brief Maps a DType to its corresponding C++ element type.
+     *
+     * @tparam T Data type identifier.
+     */
+    template<DType T>
     struct RTypeTraits;
 
     template<>
-    struct RTypeTraits<DType::FP32> {
+    struct RTypeTraits<DType::kFP32> {
         using type = float;
     };
     template<>
-    struct RTypeTraits<DType::BF16> {
+    struct RTypeTraits<DType::kBF16> {
         using type = tlx::bfloat16;
     };
     template<>
-    struct RTypeTraits<DType::FP16> {
+    struct RTypeTraits<DType::kFP16> {
         using type = tlx::half;
     };
     template<>
-    struct RTypeTraits<DType::I32> {
+    struct RTypeTraits<DType::kI32> {
         using type = std::int32_t;
     };
 
+    /**
+     * @brief Resolves the C++ element type associated with a DType.
+     *
+     * @tparam T Data type identifier.
+     */
     template<DType T>
     using rtype_of = RTypeTraits<T>::type;
 } //namespace cortex::_fw

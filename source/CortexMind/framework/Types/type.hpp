@@ -9,6 +9,9 @@
 #include <string>
 
 namespace cortex::_fw {
+    /**
+    * @brief Represents the data type associated with a tensor.
+    */
     class TensorType {
     public:
         TensorType();
@@ -17,8 +20,18 @@ namespace cortex::_fw {
         TensorType(TensorType&&) noexcept;
         ~TensorType();
 
+        /**
+         * @brief Returns the underlying data type.
+         *
+         * @return The current DType value.
+         */
         [[nodiscard]]
         DType type() const noexcept;
+        /**
+         * @brief Returns the data type as a string.
+         *
+         * @return String representation of the data type.
+         */
         [[nodiscard]]
         std::string ToString() const noexcept;
 
