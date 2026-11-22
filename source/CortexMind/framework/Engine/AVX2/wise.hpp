@@ -10,6 +10,8 @@
 namespace cortex::_fw::avx2 {
     struct wise {
         static void square(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void pow(const TensorAttribute& x1, const TensorAttribute& x2, TensorAttribute& x3) noexcept;
+        static void pow(const TensorAttribute& x1, float x2, TensorAttribute& x3) noexcept;
         static void sqrt(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
         static void rsqrt(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
         static void log(const TensorAttribute& x1, TensorAttribute& x3) noexcept;

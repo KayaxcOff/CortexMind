@@ -4,6 +4,8 @@
 
 #include "CortexMind/framework/Engine/AVX2/wise.hpp"
 #include <CortexMind/framework/Engine/KernelOps/Gen/ops.hpp>
+#include <CortexMind/framework/Engine/Kernels/binary.hpp>
+#include <CortexMind/framework/Engine/Kernels/scalar.hpp>
 #include <CortexMind/framework/Engine/Kernels/unary.hpp>
 #include <CortexMind/framework/Types/visit.hpp>
 
@@ -12,6 +14,18 @@ using namespace cortex::_fw::avx2;
 void wise::square(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
     visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
         kernels::Unary<T, ops::Square>(x1.as<T>(), x3.as<T>(), x1.size());
+    });
+}
+
+void wise::pow(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        kernels::Binary<T, ops::Pow>(x1.as<T>(), x2.as<T>(), x3.as<T>(), x1.size());
+    });
+}
+
+void wise::pow(const TensorAttribute &x1, const float x2, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        kernels::Scalar<T, ops::Pow>(x1.as<T>(), x2, x3.as<T>(), x1.size());
     });
 }
 

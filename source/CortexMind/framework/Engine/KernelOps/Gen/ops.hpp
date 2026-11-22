@@ -20,6 +20,15 @@ namespace cortex::_fw::ops {
         }
     };
 
+    struct Pow : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1, const avx2::vec8f& x2) const {
+            return avx2::pow(x1, x2);
+        }
+        float operator()(const float x1, const float x2) const {
+            return std::pow(x1, x2);
+        }
+    };
+
     struct Sqrt : OpBase {
         avx2::vec8f operator()(const avx2::vec8f& x1) const {
             return avx2::sqrt(x1);
