@@ -11,6 +11,60 @@
 #include <cmath>
 
 namespace cortex::_fw::ops {
+    struct Add : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1, const avx2::vec8f& x2) const {
+            return avx2::add(x1, x2);
+        }
+        float operator()(const float x1, const float x2) const {
+            return x1 + x2;
+        }
+    };
+
+    struct Sub : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1, const avx2::vec8f& x2) const {
+            return avx2::sub(x1, x2);
+        }
+        float operator()(const float x1, const float x2) const {
+            return x1 - x2;
+        }
+    };
+
+    struct Mul : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1, const avx2::vec8f& x2) const {
+            return avx2::mul(x1, x2);
+        }
+        float operator()(const float x1, const float x2) const {
+            return x1 * x2;
+        }
+    };
+
+    struct Div : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1, const avx2::vec8f& x2) const {
+            return avx2::div(x1, x2);
+        }
+        float operator()(const float x1, const float x2) const {
+            return x1 / x2;
+        }
+    };
+
+    struct Max : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1, const avx2::vec8f& x2) const {
+            return avx2::max(x1, x2);
+        }
+        float operator()(const float x1, const float x2) const {
+            return x1 > x2 ? x1 : x2;
+        }
+    };
+
+    struct Min : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1, const avx2::vec8f& x2) const {
+            return avx2::min(x1, x2);
+        }
+        float operator()(const float x1, const float x2) const {
+            return x1 > x2 ? x2 : x1;
+        }
+    };
+
     struct Square : OpBase {
         avx2::vec8f operator()(const avx2::vec8f& x1) const {
             return avx2::square(x1);

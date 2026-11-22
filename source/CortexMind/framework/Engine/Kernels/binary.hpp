@@ -32,10 +32,10 @@ namespace cortex::_fw::kernels {
 
         std::size_t i = 0;
         for (; i + 8 <= N; i += 8) {
-            const avx2::vec8f r0 = avx2::load(x1 + i);
-            const avx2::vec8f r1 = avx2::load(x2 + i);
+            const avx2::vec8f r0 = avx2::loadu(x1 + i);
+            const avx2::vec8f r1 = avx2::loadu(x2 + i);
             const avx2::vec8f r3 = op(r0, r1);
-            avx2::store(x1 + i, r3);
+            avx2::storeu(x1 + i, r3);
         }
         for (; i < N; ++i) {
             x1[i] = op(static_cast<float>(x1[i]), static_cast<float>(x2[i]));
