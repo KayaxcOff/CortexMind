@@ -106,7 +106,7 @@ namespace cortex::_fw::ops {
             return avx2::rcp(x1);
         }
         float operator()(const float x1) const {
-            return 1.f / std::sqrt(x1);
+            return 1.f / x1;
         }
     };
 
