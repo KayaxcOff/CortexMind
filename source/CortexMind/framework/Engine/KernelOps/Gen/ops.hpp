@@ -7,6 +7,7 @@
 
 #include <CortexMind/framework/Engine/AVX2/functions.hpp>
 #include <CortexMind/framework/Engine/KernelOps/Virtual/base.hpp>
+#include <tlx/math.hpp>
 #include <cmath>
 
 namespace cortex::_fw::ops {
@@ -25,6 +26,96 @@ namespace cortex::_fw::ops {
         }
         float operator()(const float x1) const {
             return std::sqrt(x1);
+        }
+    };
+
+    struct RSqrt : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1) const {
+            return avx2::rsqrt(x1);
+        }
+        float operator()(const float x1) const {
+            return 1.f / std::sqrt(x1);
+        }
+    };
+
+    struct Log : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1) const {
+            return avx2::log(x1);
+        }
+        float operator()(const float x1) const {
+            return std::log(x1);
+        }
+    };
+
+    struct Exp : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1) const {
+            return avx2::exp(x1);
+        }
+        float operator()(const float x1) const {
+            return std::exp(x1);
+        }
+    };
+
+    struct Erf : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1) const {
+            return avx2::erf(x1);
+        }
+        float operator()(const float x1) const {
+            return std::erf(x1);
+        }
+    };
+
+    struct Sin : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1) const {
+            return avx2::sin(x1);
+        }
+        float operator()(const float x1) const {
+            return std::sin(x1);
+        }
+    };
+
+    struct Cos : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1) const {
+            return avx2::cos(x1);
+        }
+        float operator()(const float x1) const {
+            return std::cos(x1);
+        }
+    };
+
+    struct Abs : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1) const {
+            return avx2::abs(x1);
+        }
+        float operator()(const float x1) const {
+            return std::abs(x1);
+        }
+    };
+
+    struct Neg : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1) const {
+            return avx2::neg(x1);
+        }
+        float operator()(const float x1) const {
+            return -x1;
+        }
+    };
+
+    struct Rcp : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1) const {
+            return avx2::rcp(x1);
+        }
+        float operator()(const float x1) const {
+            return 1.f / std::sqrt(x1);
+        }
+    };
+
+    struct Sign : OpBase {
+        avx2::vec8f operator()(const avx2::vec8f& x1) const {
+            return avx2::sign(x1);
+        }
+        float operator()(const float x1) const {
+            return tlx::sign(x1);
         }
     };
 } //namespace cortex::_fw::ops
