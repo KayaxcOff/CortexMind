@@ -14,6 +14,7 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Tensor/attribute.cpp
         source/CortexMind/framework/Tools/ConsoleLog/ansi.cpp
         source/CortexMind/framework/Tools/ConsoleLog/operator.cpp
+        source/CortexMind/framework/Tools/ConsoleLog/terminal.cpp
         source/CortexMind/framework/Tools/ConsoleLog/w.cpp
         source/CortexMind/framework/Tools/Errors/as_string.cpp
         source/CortexMind/framework/Tools/Errors/functions.cpp

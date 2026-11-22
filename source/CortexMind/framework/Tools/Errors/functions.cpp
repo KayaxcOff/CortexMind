@@ -3,6 +3,7 @@
 //
 
 #include "CortexMind/framework/Tools/Errors/functions.hpp"
+#include <CortexMind/framework/Tools/ConsoleLog/terminal.hpp>
 #include <CortexMind/framework/Tools/ConsoleLog/w.hpp>
 #include <CortexMind/framework/Tools/Errors/as_string.hpp>
 
@@ -11,6 +12,8 @@ using namespace cortex::_fw;
 
 void errors::exitIf(const bool condition, const char *message, const LogLevel level, const std::source_location &loc) {
     if (condition) {
+        Terminal t;
+        t.Init();
         WLog(level) <<
         "[" << as_string(level) << "]" <<
         message <<
@@ -24,6 +27,8 @@ void errors::exitIf(const bool condition, const char *message, const LogLevel le
 
 void errors::exitIf(const bool condition, const ErrType err, const LogLevel level, const std::source_location &loc) {
     if (condition) {
+        Terminal t;
+        t.Init();
         WLog(level) <<
         "[" << as_string(level) << "]" <<
         as_string(err) <<
