@@ -5,4 +5,14 @@
 #ifndef CORTEXMIND_FRAMEWORK_ENGINE_AVX2_REDUCE_HPP
 #define CORTEXMIND_FRAMEWORK_ENGINE_AVX2_REDUCE_HPP
 
+#include <CortexMind/framework/Tensor/attribute.hpp>
+
+namespace cortex::_fw::avx2 {
+    struct reduce {
+        static void sum(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void mean(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void variance(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+    };
+} //namespace cortex::_fw::avx2
+
 #endif //CORTEXMIND_FRAMEWORK_ENGINE_AVX2_REDUCE_HPP

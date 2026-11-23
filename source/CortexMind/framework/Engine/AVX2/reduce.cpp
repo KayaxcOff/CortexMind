@@ -3,3 +3,55 @@
 //
 
 #include "CortexMind/framework/Engine/AVX2/reduce.hpp"
+#include <CortexMind/framework/Engine/AVX2/fma.hpp>
+#include <CortexMind/framework/Engine/AVX2/functions.hpp>
+#include <CortexMind/framework/Engine/AVX2/horizontal.hpp>
+#include <CortexMind/framework/Types/visit.hpp>
+#include <tlx/concepts.hpp>
+
+using namespace cortex::_fw::avx2;
+
+void reduce::sum(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        std::size_t i = 0;
+        vec8f acc = zero();
+        for (; i + 8 <= x1.size(); i += 8) {
+            const vec8f r0 = avx2::loadu(x1.as<T>() + i);
+            acc = add(acc, r0);
+        }
+        float sum = horizontal::sum(acc);
+        for (; i < x1.size(); ++i) {
+            sum += static_cast<float>(x1.as<T>()[i]);
+        }
+        x3.as<T>()[0] = sum;
+    });
+}
+
+void reduce::mean(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    sum(x1, x3);
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        x3.as<T>()[0] = static_cast<float>(x3.as<T>()[0]) / static_cast<float>(x1.size());
+    });
+}
+
+void reduce::variance(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    mean(x1, x3);
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        const T m = x3.as<T>()[0];
+        const vec8f vm = set1(m);
+
+        std::size_t i = 0;
+        vec8f acc = zero();
+        for (; i + 8 <= x1.size(); i += 8) {
+            const vec8f r0 = avx2::loadu(x1.as<T>() + i);
+            const vec8f diff = add(r0, vm);
+            acc = fma::add(diff, diff, acc);
+        }
+        float sum = horizontal::sum(acc);
+        for (; i < x1.size(); ++i) {
+            const auto diff = static_cast<float>(x3.as<T>()[i] - m);
+            sum += diff * diff;
+        }
+        x3.as<T>()[0] = sum / static_cast<float>(x1.size());
+    });
+}
