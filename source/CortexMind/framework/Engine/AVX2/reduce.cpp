@@ -8,6 +8,7 @@
 #include <CortexMind/framework/Engine/AVX2/horizontal.hpp>
 #include <CortexMind/framework/Types/visit.hpp>
 #include <tlx/concepts.hpp>
+#include <cmath>
 
 using namespace cortex::_fw::avx2;
 
@@ -53,5 +54,29 @@ void reduce::variance(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
             sum += diff * diff;
         }
         x3.as<T>()[0] = sum / static_cast<float>(x1.size());
+    });
+}
+
+void reduce::stdv(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    variance(x1, x3);
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        x3.as<T>()[0] = std::sqrt(static_cast<float>(x3.as<T>()[0]));
+    });
+}
+
+void reduce::max(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        std::size_t i = 0;
+        vec8f acc = set1(std::numeric_limits<T>::lowest());
+
+        for (; i + 8 <= x1.size(); i += 8) {
+            const vec8f r0 = avx2::loadu(x1.as<T>() + i);
+            acc = avx2::max(acc, r0);
+        }
+        float max = horizontal::max(acc);
+        for (; i < x1.size(); ++i) {
+            max = std::max(max, static_cast<float>(x1.as<T>()[i]));
+        }
+        x3.as<T>()[0] = max;
     });
 }
