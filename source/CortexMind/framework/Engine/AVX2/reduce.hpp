@@ -14,6 +14,11 @@ namespace cortex::_fw::avx2 {
         static void variance(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
         static void stdv(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
         static void max(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void min(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void norm1(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void norm2(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void argmax(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void argmin(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
     };
 } //namespace cortex::_fw::avx2
 
