@@ -22,6 +22,18 @@ namespace cortex::_fw::avx2 {
     }
 
     /**
+     * @brief Loads eight aligned 32-bit integers and converts them to single precision.
+     * @param src Pointer to the aligned source data.
+     * @return A vector containing the converted values.
+     */
+    [[nodiscard]]
+    inline vec8f load(const std::int32_t* src) {
+        const __m256i v = _mm256_load_si256(reinterpret_cast<const __m256i*>(src));
+
+        return _mm256_cvtepi32_ps(v);
+    }
+
+    /**
      * @brief Loads eight bfloat16 values and converts them to single precision.
      * @param src Pointer to the source data.
      * @return A vector containing the converted values.
@@ -29,7 +41,7 @@ namespace cortex::_fw::avx2 {
     [[nodiscard]]
     inline vec8f load(const tlx::bfloat16* src) {
         const auto* raw = reinterpret_cast<const std::uint16_t*>(src);
-        const vec4i bits16  = _mm_loadu_si128(reinterpret_cast<const vec4i*>(raw));
+        const vec4i bits16  = _mm_load_si128(reinterpret_cast<const vec4i*>(raw));
         const vec8i widened = _mm256_cvtepu16_epi32(bits16);
         const vec8i shifted = _mm256_slli_epi32(widened, 16);
         return _mm256_castsi256_ps(shifted);
@@ -71,7 +83,7 @@ namespace cortex::_fw::avx2 {
         const vec8i shifted = _mm256_srli_epi32(rounded, 16);
         const vec4i lo = _mm256_castsi256_si128(shifted);
         const vec4i hi = _mm256_extracti128_si256(shifted, 1);
-        _mm_storeu_si128(reinterpret_cast<vec4i*>(raw), _mm_packus_epi32(lo, hi));
+        _mm_store_si128(reinterpret_cast<vec4i*>(raw), _mm_packus_epi32(lo, hi));
     }
 
     /**
@@ -82,7 +94,7 @@ namespace cortex::_fw::avx2 {
     inline void store(tlx::half* dst, const vec8f& src) {
         auto* raw = reinterpret_cast<std::uint16_t*>(dst);
         const vec4i h = _mm256_cvtps_ph(src, _MM_FROUND_TO_NEAREST_INT);
-        _mm_storeu_si128(reinterpret_cast<vec4i*>(raw), h);
+        _mm_store_si128(reinterpret_cast<vec4i*>(raw), h);
     }
 
     /**
@@ -96,6 +108,44 @@ namespace cortex::_fw::avx2 {
     }
 
     /**
+     * @brief Loads eight unaligned 32-bit integers and converts them to single precision.
+     * @param src Pointer to the source data.
+     * @return A vector containing the converted values.
+     */
+    [[nodiscard]]
+    inline __m256 loadu(const int32_t* src){
+        const __m256i v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(src));
+
+        return _mm256_cvtepi32_ps(v);
+    }
+
+    /**
+     * @brief Loads eight unaligned bfloat16 values and converts them to single precision.
+     * @param src Pointer to the source data.
+     * @return A vector containing the converted values.
+     */
+    [[nodiscard]]
+    inline vec8f loadu(const tlx::bfloat16* src) {
+        const auto* raw = reinterpret_cast<const std::uint16_t*>(src);
+        const vec4i bits16  = _mm_loadu_si128(reinterpret_cast<const vec4i*>(raw));
+        const vec8i widened = _mm256_cvtepu16_epi32(bits16);
+        const vec8i shifted = _mm256_slli_epi32(widened, 16);
+        return _mm256_castsi256_ps(shifted);
+    }
+
+    /**
+     * @brief Loads eight unaligned half-precision values and converts them to single precision.
+     * @param src Pointer to the source data.
+     * @return A vector containing the converted values.
+     */
+    [[nodiscard]]
+    inline vec8f loadu(const tlx::half* src) {
+        const auto* raw = reinterpret_cast<const std::uint16_t*>(src);
+        const vec4i bits16 = _mm_loadu_si128(reinterpret_cast<const vec4i*>(raw));
+        return _mm256_cvtph_ps(bits16);
+    }
+
+    /**
      * @brief Stores eight single-precision floating-point values into unaligned memory.
      * @param dst Pointer to the destination buffer.
      * @param src Source vector.
@@ -104,18 +154,32 @@ namespace cortex::_fw::avx2 {
         _mm256_storeu_ps(dst, src);
     }
 
-    inline vec8f loadu(const tlx::bfloat16* src) {
-        return load(src);
-    }
-    inline vec8f loadu(const tlx::half* src) {
-        return load(src);
-    }
-
+    /**
+     * @brief Converts and stores eight single-precision values as bfloat16 in unaligned memory.
+     * @param dst Pointer to the destination buffer.
+     * @param src Source vector.
+     */
     inline void storeu(tlx::bfloat16* dst, const vec8f& src) {
-        store(dst, src);
+        auto* raw = reinterpret_cast<std::uint16_t*>(dst);
+        const vec8i bias = _mm256_set1_epi32(0x7FFF);
+        const vec8i one  = _mm256_set1_epi32(1);
+        const vec8i bits = _mm256_castps_si256(src);
+        const vec8i lsb  = _mm256_and_si256(_mm256_srli_epi32(bits, 16), one);
+        const vec8i rounded = _mm256_add_epi32(bits, _mm256_add_epi32(bias, lsb));
+        const vec8i shifted = _mm256_srli_epi32(rounded, 16);
+        const vec4i lo = _mm256_castsi256_si128(shifted);
+        const vec4i hi = _mm256_extracti128_si256(shifted, 1);
+        _mm_storeu_si128(reinterpret_cast<vec4i*>(raw), _mm_packus_epi32(lo, hi));
     }
+    /**
+     * @brief Converts and stores eight single-precision values as half precision in unaligned memory.
+     * @param dst Pointer to the destination buffer.
+     * @param src Source vector.
+     */
     inline void storeu(tlx::half* dst, const vec8f& src) {
-        store(dst, src);
+        auto* raw = reinterpret_cast<std::uint16_t*>(dst);
+        const vec4i h = _mm256_cvtps_ph(src, _MM_FROUND_TO_NEAREST_INT);
+        _mm_storeu_si128(reinterpret_cast<vec4i*>(raw), h);
     }
 
     /**
