@@ -30,6 +30,7 @@ add_library(CortexMind STATIC
 
 if(CXM_IS_CUDA_AVAILABLE)
     target_sources(CortexMind PRIVATE
+            source/CortexMind/framework/Engine/CUDA/error.cu
             source/CortexMind/framework/Engine/CUDA/status.cu
             source/CortexMind/framework/Tools/Errors/functions.cu
     )
