@@ -14,7 +14,7 @@ namespace cortex::_fw {
      *
      * @tparam T Supported tensor element type.
      */
-    template<tlx::tmtype_like T>
+    template<tlx::ttype_like T>
     struct TypeTraits;
 
     template<>
@@ -29,13 +29,17 @@ namespace cortex::_fw {
     struct TypeTraits<tlx::half> {
         static constexpr auto type = DType::kFP16;
     };
+    template<>
+    struct TypeTraits<std::int32_t> {
+        static constexpr auto type = DType::kI32;
+    };
 
     /**
      * @brief Resolves the DType associated with a C++ type.
      *
      * @tparam T Supported tensor element type.
      */
-    template<tlx::tmtype_like T>
+    template<tlx::ttype_like T>
     constexpr auto ttype_of = TypeTraits<T>::type;
 
     /**

@@ -33,7 +33,7 @@ namespace cortex::_fw {
          * @tparam T Requested element type.
          * @return Pointer to the tensor data.
          */
-        template<tlx::tmtype_like T>
+        template<tlx::ttype_like T>
         [[nodiscard]]
         T* as() noexcept {
             errors::exitIf(ttype_of<T> != this->m_dtype, errors::DTYPE_MISMATCH);
@@ -48,7 +48,7 @@ namespace cortex::_fw {
          * @tparam T Requested element type.
          * @return Const pointer to the tensor data.
          */
-        template<tlx::tmtype_like T>
+        template<tlx::ttype_like T>
         [[nodiscard]]
         const T* as() const noexcept {
             errors::exitIf(ttype_of<T> != this->m_dtype, errors::DTYPE_MISMATCH);
