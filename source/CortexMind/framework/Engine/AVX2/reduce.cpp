@@ -15,74 +15,6 @@
 
 using namespace cortex::_fw::avx2;
 
-namespace {
-    template <class T>
-    std::pair<float, std::int32_t> reduce_lanes_max(const T* in, std::size_t n, vec8f best_val, const vec8i best_idx) noexcept {
-        const float best_f = horizontal::max(best_val);
-        alignas(32) std::int32_t idx_arr[8];
-        _mm256_store_si256(reinterpret_cast<__m256i*>(idx_arr), best_idx);
-
-        std::int32_t best_i = std::numeric_limits<std::int32_t>::max();
-        const int eq_bits = cmp::mask(cmp::eq(best_val, set1(best_f)));
-        for (int lane = 0; lane < 8; ++lane) {
-            if (((eq_bits >> lane) & 1) != 0) {
-                const std::int32_t cand_i = idx_arr[lane];
-                if (cand_i < best_i) {
-                    best_i = cand_i;
-                }
-            }
-        }
-        if (best_i == std::numeric_limits<std::int32_t>::max()) {
-            best_i = 0;
-        }
-
-        const std::size_t tail_start = (n / 8) * 8;
-        float cur_best = best_f;
-        for (std::size_t k = tail_start; k < n; ++k) {
-            const auto v = static_cast<float>(in[k]);
-            if (v > cur_best) {
-                cur_best = v;
-                best_i = static_cast<std::int32_t>(k);
-            }
-        }
-
-        return {cur_best, best_i};
-    }
-
-    template <class T>
-    std::pair<float, std::int32_t> reduce_lanes_min(const T* in, std::size_t n, vec8f best_val, const vec8i best_idx) noexcept {
-        const float best_f = horizontal::min(best_val);
-        alignas(32) std::int32_t idx_arr[8];
-        _mm256_store_si256(reinterpret_cast<__m256i*>(idx_arr), best_idx);
-
-        std::int32_t best_i = std::numeric_limits<std::int32_t>::max();
-        const int eq_bits = cmp::mask(cmp::eq(best_val, set1(best_f)));
-        for (int lane = 0; lane < 8; ++lane) {
-            if (((eq_bits >> lane) & 1) != 0) {
-                const std::int32_t cand_i = idx_arr[lane];
-                if (cand_i < best_i) {
-                    best_i = cand_i;
-                }
-            }
-        }
-        if (best_i == std::numeric_limits<std::int32_t>::max()) {
-            best_i = 0;
-        }
-
-        const std::size_t tail_start = (n / 8) * 8;
-        float cur_best = best_f;
-        for (std::size_t k = tail_start; k < n; ++k) {
-            const auto v = static_cast<float>(in[k]);
-            if (v < cur_best) {
-                cur_best = v;
-                best_i = static_cast<std::int32_t>(k);
-            }
-        }
-
-        return {cur_best, best_i};
-    }
-} // namespace
-
 void reduce::sum(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
     visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
         std::size_t i = 0;
@@ -256,80 +188,54 @@ void reduce::norm2(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 
 void reduce::argmax(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
     visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
-        const std::size_t n = x1.size();
-        const T* in = x1.as<T>();
-
-        vec8f best_val = set1(-std::numeric_limits<float>::infinity());
-        vec8i best_idx = _mm256_setzero_si256();
-
-        alignas(32) float lane_best[8];
-        alignas(32) std::int32_t lane_idx[8];
-        _mm256_store_ps(lane_best, best_val);
-        _mm256_store_si256(reinterpret_cast<vec8i*>(lane_idx), best_idx);
-
         std::size_t i = 0;
-        for (; i + 8 <= n; i += 8) {
-            const vec8f r0 = avx2::loadu(in + i);
-            const int m = cmp::mask(cmp::gt(r0, best_val));
+        T best_v = x1.as<T>()[0];
+        int bextIdx = 0;
 
-            if (m != 0) {
-                alignas(32) float cur_vals[8];
-                _mm256_store_ps(cur_vals, r0);
+        for (; i + 8 <= x1.size(); i += 8) {
+            const vec8f r0 = avx2::load(x1.as<T>() + i);
+            const int laneIdx = horizontal::argmax(r0);
 
-                auto mask = static_cast<unsigned>(m);
-                while (mask != 0) {
-                    const int lane = std::countr_zero(mask);
-                    lane_best[lane] = cur_vals[lane];
-                    lane_idx[lane] = static_cast<std::int32_t>(i + static_cast<std::size_t>(lane));
-                    mask &= (mask - 1);
-                }
+            const T candidate = x1.as<T>()[i + laneIdx];
 
-                best_val = _mm256_load_ps(lane_best);
-                best_idx = _mm256_load_si256(reinterpret_cast<const vec8i*>(lane_idx));
+            if (candidate > best_v) {
+                best_v = candidate;
+                bextIdx = static_cast<std::int32_t>(i + laneIdx);
             }
         }
-
-        const auto [_, idx] = reduce_lanes_max(in, n, best_val, best_idx);
-        x3.as<std::int32_t>()[0] = idx;
+        for (; i < x3.size(); ++i) {
+            if (x1.as<T>()[i] > best_v) {
+                best_v = x1.as<T>()[i];
+                bextIdx = static_cast<std::int32_t>(i);
+            }
+        }
+        x3.as<std::int32_t>()[0] = bextIdx;
     });
 }
 
 void reduce::argmin(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
     visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
-        const std::size_t n = x1.size();
-        const T* in = x1.as<T>();
-
-        vec8f best_val = set1(std::numeric_limits<float>::infinity());
-        vec8i best_idx = _mm256_setzero_si256();
-
-        alignas(32) float lane_best[8];
-        alignas(32) std::int32_t lane_idx[8];
-        _mm256_store_ps(lane_best, best_val);
-        _mm256_store_si256(reinterpret_cast<vec8i*>(lane_idx), best_idx);
-
         std::size_t i = 0;
-        for (; i + 8 <= n; i += 8) {
-            const vec8f r0 = avx2::loadu(in + i);
-            const int m = cmp::mask(cmp::lt(r0, best_val));
+        T best_v = x1.as<T>()[0];
+        int bextIdx = 0;
 
-            if (m != 0) {
-                alignas(32) float cur_vals[8];
-                _mm256_store_ps(cur_vals, r0);
+        for (; i + 8 <= x1.size(); i += 8) {
+            const vec8f r0 = avx2::load(x1.as<T>() + i);
+            const int laneIdx = horizontal::argmin(r0);
 
-                auto mask = static_cast<unsigned>(m);
-                while (mask != 0) {
-                    const int lane = std::countr_zero(mask);
-                    lane_best[lane] = cur_vals[lane];
-                    lane_idx[lane] = static_cast<std::int32_t>(i + static_cast<std::size_t>(lane));
-                    mask &= (mask - 1);
-                }
+            const T candidate = x1.as<T>()[i + laneIdx];
 
-                best_val = _mm256_load_ps(lane_best);
-                best_idx = _mm256_load_si256(reinterpret_cast<const vec8i*>(lane_idx));
+            if (candidate < best_v) {
+                best_v = candidate;
+                bextIdx = static_cast<std::int32_t>(i + laneIdx);
             }
         }
-
-        const auto [_, idx] = reduce_lanes_min(in, n, best_val, best_idx);
-        x3.as<std::int32_t>()[0] = idx;
+        for (; i < x3.size(); ++i) {
+            if (x1.as<T>()[i] < best_v) {
+                best_v = x1.as<T>()[i];
+                bextIdx = static_cast<std::int32_t>(i);
+            }
+        }
+        x3.as<std::int32_t>()[0] = bextIdx;
     });
 }

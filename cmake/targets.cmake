@@ -34,6 +34,7 @@ if(CXM_IS_CUDA_AVAILABLE)
             source/CortexMind/framework/Engine/CUDA/operator.cu
             source/CortexMind/framework/Engine/CUDA/error.cu
             source/CortexMind/framework/Engine/CUDA/status.cu
+            source/CortexMind/framework/Memory/transform.cu
             source/CortexMind/framework/Tools/Errors/functions.cu
     )
 endif()
