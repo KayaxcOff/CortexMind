@@ -11,6 +11,7 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Engine/AVX2/wise.cpp
         source/CortexMind/framework/Memory/as_string.cpp
         source/CortexMind/framework/Memory/device.cpp
+        source/CortexMind/framework/Memory/mem.cpp
         source/CortexMind/framework/Memory/operator.cpp
         source/CortexMind/framework/Shape/operator.cpp
         source/CortexMind/framework/Shape/shape.cpp
