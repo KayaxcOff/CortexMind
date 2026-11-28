@@ -22,7 +22,9 @@ namespace cortex::_fw::avx2 {
         static void min(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
         static void min(const TensorAttribute& x1, TensorAttribute& x3, std::size_t outer, std::size_t dim, std::size_t inner) noexcept;
         static void norm1(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void norm1(const TensorAttribute& x1, TensorAttribute& x3, std::size_t outer, std::size_t dim, std::size_t inner) noexcept;
         static void norm2(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void norm2(const TensorAttribute& x1, TensorAttribute& x3, std::size_t outer, std::size_t dim, std::size_t inner) noexcept;
         static void argmax(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
         static void argmin(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
     };

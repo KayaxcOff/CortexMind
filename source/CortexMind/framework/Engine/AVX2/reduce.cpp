@@ -308,10 +308,10 @@ void reduce::max(const TensorAttribute &x1, TensorAttribute &x3, const std::size
             for (std::size_t i = 0; i < outer; ++i) {
                 const T* row = in + i * dim;
 
-                auto result = static_cast<float>(std::numeric_limits<T>::lowest());
+                auto result = static_cast<T>(std::numeric_limits<float>::lowest());
 
                 std::size_t j = 0;
-                vec8f acc = set1(result);
+                vec8f acc = avx2::set1(result);
 
                 for (; j + 8 <= dim; j += 8) {
                     acc = avx2::max(acc, avx2::loadu(row + j));
@@ -320,7 +320,7 @@ void reduce::max(const TensorAttribute &x1, TensorAttribute &x3, const std::size
                 result = horizontal::max(acc);
 
                 for (; j < dim; ++j) {
-                    result = std::max(result, static_cast<float>(row[j]));
+                    result = std::max(static_cast<float>(result), static_cast<float>(row[j]));
                 }
 
                 out[i] = static_cast<T>(result);
@@ -335,7 +335,7 @@ void reduce::max(const TensorAttribute &x1, TensorAttribute &x3, const std::size
             std::size_t j = 0;
 
             for (; j + 8 <= inner; j += 8) {
-                vec8f acc = set1(static_cast<float>(std::numeric_limits<T>::lowest()));
+                vec8f acc = set1(static_cast<T>(std::numeric_limits<float>::lowest()));
 
                 for (std::size_t k = 0; k < dim; ++k) {
                     acc = avx2::max(acc, avx2::loadu(base + k * inner + j));
@@ -350,13 +350,13 @@ void reduce::max(const TensorAttribute &x1, TensorAttribute &x3, const std::size
             }
 
             for (; j < inner; ++j) {
-                auto result = static_cast<float>(std::numeric_limits<T>::lowest());
+                auto result = static_cast<T>(std::numeric_limits<float>::lowest());
 
                 for (std::size_t k = 0; k < dim; ++k) {
-                    result = std::max(result, static_cast<float>(base[k * inner + j]));
+                    result = std::max(static_cast<float>(result), static_cast<float>(base[k * inner + j]));
                 }
 
-                output_row[j] = static_cast<T>(result);
+                output_row[j] = result;
             }
         }
     });
@@ -388,10 +388,10 @@ void reduce::min(const TensorAttribute &x1, TensorAttribute &x3, const std::size
             for (std::size_t i = 0; i < outer; ++i) {
                 const T* row = in + i * dim;
 
-                auto result = static_cast<float>(std::numeric_limits<T>::max());
+                auto result = static_cast<T>(std::numeric_limits<float>::max());
 
                 std::size_t j = 0;
-                vec8f acc = set1(result);
+                vec8f acc = avx2::set1(result);
 
                 for (; j + 8 <= dim; j += 8) {
                     acc = avx2::min(acc, avx2::loadu(row + j));
@@ -400,7 +400,7 @@ void reduce::min(const TensorAttribute &x1, TensorAttribute &x3, const std::size
                 result = horizontal::min(acc);
 
                 for (; j < dim; ++j) {
-                    result = std::min(result, static_cast<float>(row[j]));
+                    result = std::min(static_cast<float>(result), static_cast<float>(row[j]));
                 }
 
                 out[i] = static_cast<T>(result);
@@ -430,13 +430,13 @@ void reduce::min(const TensorAttribute &x1, TensorAttribute &x3, const std::size
             }
 
             for (; j < inner; ++j) {
-                auto result = static_cast<float>(std::numeric_limits<T>::max());
+                auto result = static_cast<T>(std::numeric_limits<float>::max());
 
                 for (std::size_t k = 0; k < dim; ++k) {
-                    result = std::min(result, static_cast<float>(base[k * inner + j]));
+                    result = std::min(static_cast<float>(result), static_cast<float>(base[k * inner + j]));
                 }
 
-                output_row[j] = static_cast<T>(result);
+                output_row[j] = result;
             }
         }
     });
@@ -460,6 +460,78 @@ void reduce::norm1(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
     });
 }
 
+void reduce::norm1(const TensorAttribute &x1, TensorAttribute &x3, const std::size_t outer, const std::size_t dim, const std::size_t inner) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T> {
+        const T* in = x1.as<T>();
+        T* out = x3.as<T>();
+
+        if (inner == 1) {
+            for (std::size_t i = 0; i < outer; ++i) {
+                const T* row = in + i * dim;
+                std::size_t j = 0;
+
+                vec8f acc0 = zero();
+                vec8f acc1 = zero();
+                vec8f acc2 = zero();
+                vec8f acc3 = zero();
+
+                for (; j + 32 <= dim; j += 32) {
+                    acc0 = add(acc0, avx2::abs(avx2::loadu(row + j)));
+                    acc1 = add(acc1, avx2::abs(avx2::loadu(row + j + 8)));
+                    acc2 = add(acc2, avx2::abs(avx2::loadu(row + j + 16)));
+                    acc3 = add(acc3, avx2::abs(avx2::loadu(row + j + 24)));
+                }
+
+                for (; j + 8 <= dim; j += 8) {
+                    acc0 = add(acc0, avx2::abs(avx2::loadu(row + j)));
+                }
+
+                acc0 = add(add(acc0, acc1), add(acc2, acc3));
+                float total = horizontal::sum(acc0);
+
+                for (; j < dim; ++j) {
+                    total += std::abs(static_cast<float>(row[j]));
+                }
+
+                out[i] = static_cast<T>(total);
+            }
+            return;
+        }
+
+        for (std::size_t i = 0; i < outer; ++i) {
+            const T* base = in + i * dim * inner;
+            T* output_row = out + i * inner;
+
+            std::size_t j = 0;
+            for (; j + 8 <= inner; j += 8) {
+                vec8f acc = zero();
+
+                for (std::size_t k = 0; k < dim; ++k) {
+                    const vec8f value = avx2::loadu(base + k * inner + j);
+                    acc = add(acc, avx2::abs(value));
+                }
+
+                alignas(32) float values[8];
+                storeu(values, acc);
+
+                for (std::size_t l = 0; l < 8; ++l) {
+                    output_row[j + l] = static_cast<T>(values[l]);
+                }
+            }
+
+            for (; j < inner; ++j) {
+                float total = 0.0f;
+
+                for (std::size_t k = 0; k < dim; ++k) {
+                    total += std::abs(static_cast<float>(base[k * inner + j]));
+                }
+
+                output_row[j] = static_cast<T>(total);
+            }
+        }
+    });
+}
+
 void reduce::norm2(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
     visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
         std::size_t i = 0;
@@ -473,6 +545,86 @@ void reduce::norm2(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
             norm += static_cast<float>(x1.as<T>()[i] * x1.as<T>()[i]);
         }
         x3.as<T>()[0] = static_cast<T>(std::sqrt(norm));
+    });
+}
+
+void reduce::norm2(const TensorAttribute &x1, TensorAttribute &x3, const std::size_t outer, const std::size_t dim, const std::size_t inner) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T> {
+        const T* in = x1.as<T>();
+        T* out = x3.as<T>();
+
+        if (inner == 1) {
+            for (std::size_t i = 0; i < outer; ++i) {
+                const T* row = in + i * dim;
+                std::size_t j = 0;
+
+                vec8f acc0 = zero();
+                vec8f acc1 = zero();
+                vec8f acc2 = zero();
+                vec8f acc3 = zero();
+
+                for (; j + 32 <= dim; j += 32) {
+                    const vec8f v0 = avx2::loadu(row + j);
+                    const vec8f v1 = avx2::loadu(row + j + 8);
+                    const vec8f v2 = avx2::loadu(row + j + 16);
+                    const vec8f v3 = avx2::loadu(row + j + 24);
+
+                    acc0 = fma::add(v0, v0, acc0);
+                    acc1 = fma::add(v1, v1, acc1);
+                    acc2 = fma::add(v2, v2, acc2);
+                    acc3 = fma::add(v3, v3, acc3);
+                }
+
+                for (; j + 8 <= dim; j += 8) {
+                    const vec8f value = avx2::loadu(row + j);
+                    acc0 = fma::add(value, value, acc0);
+                }
+
+                acc0 = add(add(acc0, acc1), add(acc2, acc3));
+                float total = horizontal::sum(acc0);
+
+                for (; j < dim; ++j) {
+                    const auto value = static_cast<float>(row[j]);
+                    total += value * value;
+                }
+
+                out[i] = static_cast<T>(std::sqrt(total));
+            }
+            return;
+        }
+
+        for (std::size_t i = 0; i < outer; ++i) {
+            const T* base = in + i * dim * inner;
+            T* output_row = out + i * inner;
+
+            std::size_t j = 0;
+            for (; j + 8 <= inner; j += 8) {
+                vec8f acc = zero();
+
+                for (std::size_t k = 0; k < dim; ++k) {
+                    const vec8f value = avx2::loadu(base + k * inner + j);
+                    acc = fma::add(value, value, acc);
+                }
+
+                alignas(32) float values[8];
+                storeu(values, acc);
+
+                for (std::size_t l = 0; l < 8; ++l) {
+                    output_row[j + l] = static_cast<T>(std::sqrt(values[l]));
+                }
+            }
+
+            for (; j < inner; ++j) {
+                float total = 0.0f;
+
+                for (std::size_t k = 0; k < dim; ++k) {
+                    const auto value = static_cast<float>(base[k * inner + j]);
+                    total += value * value;
+                }
+
+                output_row[j] = static_cast<T>(std::sqrt(total));
+            }
+        }
     });
 }
 
@@ -493,7 +645,7 @@ void reduce::argmax(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
                 bextIdx = static_cast<std::int32_t>(i + laneIdx);
             }
         }
-        for (; i < x3.size(); ++i) {
+        for (; i < x1.size(); ++i) {
             if (x1.as<T>()[i] > best_v) {
                 best_v = x1.as<T>()[i];
                 bextIdx = static_cast<std::int32_t>(i);
@@ -520,7 +672,7 @@ void reduce::argmin(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
                 bextIdx = static_cast<std::int32_t>(i + laneIdx);
             }
         }
-        for (; i < x3.size(); ++i) {
+        for (; i < x1.size(); ++i) {
             if (x1.as<T>()[i] < best_v) {
                 best_v = x1.as<T>()[i];
                 bextIdx = static_cast<std::int32_t>(i);
