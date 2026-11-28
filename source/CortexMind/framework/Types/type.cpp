@@ -25,6 +25,6 @@ DType TensorType::type() const noexcept {
     return this->m_value;
 }
 
-std::string TensorType::ToString() const noexcept {
+std::string TensorType::ToString() const {
     return static_cast<std::string>(as_string(this->m_value));
 }

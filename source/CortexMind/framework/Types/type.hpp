@@ -33,7 +33,7 @@ namespace cortex::_fw {
          * @return String representation of the data type.
          */
         [[nodiscard]]
-        std::string ToString() const noexcept;
+        std::string ToString() const;
 
         TensorType& operator=(const TensorType&);
         TensorType& operator=(TensorType&&) noexcept;
