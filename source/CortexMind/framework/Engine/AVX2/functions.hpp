@@ -182,6 +182,24 @@ namespace cortex::_fw::avx2 {
         _mm_storeu_si128(reinterpret_cast<vec4i*>(raw), h);
     }
 
+    template<typename T>
+    [[nodiscard]]
+    vec8f loadn(const T* src, const std::int64_t stride, const std::size_t n) {
+        alignas(32) float tmp[8] = {};
+        for (std::size_t i = 0; i < n; ++i) {
+            tmp[i] = static_cast<float>(src[static_cast<std::int64_t>(i) * stride]);
+        }
+        return loadu(tmp);
+    }
+    template<typename T>
+    void storen(T* dst, const vec8f& src, const std::size_t n) {
+        alignas(32) float tmp[8];
+        storeu(tmp, src);
+        for (std::size_t i = 0; i < n; ++i) {
+            dst[i] = static_cast<T>(tmp[i]);
+        }
+    }
+
     /**
      * @brief Broadcasts a single-precision value across all vector elements.
      * @param value Value to broadcast.
