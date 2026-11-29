@@ -15,26 +15,30 @@ namespace cortex::_fw::nv {
 
     template<>
     struct DevTraits<float> {
-        using vec = float4;
-        using type = float;
+        using vector_type = float4;
+        using scalar_type = float;
+        static constexpr std::size_t size = 4;
     };
 
     template<>
     struct DevTraits<tlx::bfloat16> {
-        using vec = __nv_bfloat162;
-        using type = tlx::bfloat16;
+        using vector_type = __nv_bfloat162;
+        using scalar_type = tlx::bfloat16;
+        static constexpr std::size_t size = 2;
     };
 
     template<>
     struct DevTraits<tlx::half> {
-        using vec = __nv_half2;
-        using type = tlx::half;
+        using vector_type = __nv_half2;
+        using scalar_type = tlx::half;
+        static constexpr std::size_t size = 2;
     };
 
     template<>
     struct DevTraits<std::int32_t> {
-        using vec = int4;
-        using type = std::int32_t;
+        using vector_type = int4;
+        using scalar_type = std::int32_t;
+        static constexpr std::size_t size = 4;
     };
 } //namespace cortex::_fw::nv
 

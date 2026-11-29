@@ -9,7 +9,7 @@
 
 #define CXM_VEC_FOR(idx, n)                                                                 \
     for (std::size_t idx = static_cast<std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x; \
-        idx < static_cast<std::size_t>(vec_n);                                              \
+        idx < static_cast<std::size_t>(n);                                                  \
         idx += static_cast<std::size_t>(blockDim.x) * gridDim.x)
 
 #define CUDA_TAIL_FOR(idx, tail_start, total_elems)                                          \
