@@ -5,28 +5,35 @@
 #ifndef CORTEXMIND_FRAMEWORK_ENGINE_CUDA_REINTERPRET_CUH
 #define CORTEXMIND_FRAMEWORK_ENGINE_CUDA_REINTERPRET_CUH
 
+#include <CortexMind/framework/Tools/macros.hpp>
 #include <tlx/float.hpp>
 #include <cuda_fp16.h>
 
 namespace cortex::_fw::nv {
     struct reinterpret {
+        CXM_DH
         float4* operator()(float* src) const noexcept {
             return reinterpret_cast<float4*>(src);
         }
+        CXM_DH
         const float4* operator()(const float* src) const noexcept {
             return reinterpret_cast<const float4*>(src);
         }
 
+        CXM_DH
         __nv_bfloat162* operator()(tlx::bfloat16* src) const noexcept {
             return reinterpret_cast<__nv_bfloat162*>(src);
         }
+        CXM_DH
         const __nv_bfloat162* operator()(const tlx::bfloat16* src) const noexcept {
             return reinterpret_cast<const __nv_bfloat162*>(src);
         }
 
+        CXM_DH
         __nv_half2* operator()(tlx::half* src) const noexcept {
             return reinterpret_cast<__nv_half2*>(src);
         }
+        CXM_DH
         const __nv_half2* operator()(const tlx::half* src) const noexcept {
             return reinterpret_cast<const __nv_half2*>(src);
         }
