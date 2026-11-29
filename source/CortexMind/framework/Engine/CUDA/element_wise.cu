@@ -19,3 +19,43 @@ void ElementWise::square(const TensorAttribute &x1, TensorAttribute &x3) noexcep
         kernels::Unary<T, ops::Square><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), x1.size());
     });
 }
+
+void ElementWise::sqrt(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
+
+        kernels::Unary<T, ops::Sqrt><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), x1.size());
+    });
+}
+
+void ElementWise::rsqrt(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
+
+        kernels::Unary<T, ops::RSqrt><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), x1.size());
+    });
+}
+
+void ElementWise::log(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
+
+        kernels::Unary<T, ops::Log><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), x1.size());
+    });
+}
+
+void ElementWise::exp(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
+
+        kernels::Unary<T, ops::Exp><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), x1.size());
+    });
+}
+
+void ElementWise::erf(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
+
+        kernels::Unary<T, ops::Erf><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), x1.size());
+    });
+}

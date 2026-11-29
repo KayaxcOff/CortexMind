@@ -144,6 +144,141 @@ namespace cortex::_fw::ops {
             return x * x;
         }
     };
+
+    struct Sqrt : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x) const noexcept {
+            return make_float4(sqrtf(x.x), sqrtf(x.y), sqrtf(x.z), sqrtf(x.w));
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x) const noexcept {
+            return h2sqrt(x);
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x) const noexcept {
+            return h2sqrt(x);
+        }
+        CXM_DH
+        float operator()(const float x) const noexcept {
+            return sqrtf(x);
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x) const noexcept {
+            return hsqrt(static_cast<__nv_bfloat16>(x));
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x) const noexcept {
+            return hsqrt(static_cast<__nv_half>(x));
+        }
+    };
+
+    struct RSqrt : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x) const noexcept {
+            return make_float4(rsqrtf(x.x), rsqrtf(x.y), rsqrtf(x.z), rsqrtf(x.w));
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x) const noexcept {
+            return h2rsqrt(x);
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x) const noexcept {
+            return h2rsqrt(x);
+        }
+        CXM_DH
+        float operator()(const float x) const noexcept {
+            return rsqrtf(x);
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x) const noexcept {
+            return hsqrt(static_cast<__nv_bfloat16>(x));
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x) const noexcept {
+            return hsqrt(static_cast<__nv_half>(x));
+        }
+    };
+
+    struct Log : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x) const noexcept {
+            return make_float4(logf(x.x), logf(x.y), logf(x.z), logf(x.w));
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x) const noexcept {
+            return h2log(x);
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x) const noexcept {
+            return h2log(x);
+        }
+        CXM_DH
+        float operator()(const float x) const noexcept {
+            return logf(x);
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x) const noexcept {
+            return hlog(static_cast<__nv_bfloat16>(x));
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x) const noexcept {
+            return hlog(static_cast<__nv_half>(x));
+        }
+    };
+
+    struct Exp : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x) const noexcept {
+            return make_float4(expf(x.x), expf(x.y), expf(x.z), expf(x.w));
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x) const noexcept {
+            return h2exp(x);
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x) const noexcept {
+            return h2exp(x);
+        }
+        CXM_DH
+        float operator()(const float x) const noexcept {
+            return expf(x);
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x) const noexcept {
+            return hexp(static_cast<__nv_bfloat16>(x));
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x) const noexcept {
+            return hexp(static_cast<__nv_half>(x));
+        }
+    };
+
+    struct Erf : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x) const noexcept {
+            return make_float4(erff(x.x), erff(x.y), erff(x.z), erff(x.w));
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x) const noexcept {
+            return make_bfloat162(erff(x.x), erff(x.y));
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x) const noexcept {
+            return make_half2(erff(x.x), erff(x.y));
+        }
+        CXM_DH
+        float operator()(const float x) const noexcept {
+            return erff(x);
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x) const noexcept {
+            return erff(static_cast<float>(x));
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x) const noexcept {
+            return erff(static_cast<float>(x));
+        }
+    };
 } //namespace cortex::_fw::ops
 
 #endif //CORTEXMIND_FRAMEWORK_ENGINE_KERNEL_OPS_GEN_OPS_CUH
