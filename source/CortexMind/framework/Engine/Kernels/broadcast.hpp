@@ -10,7 +10,7 @@
 #include <CortexMind/framework/Tools/broadcast.hpp>
 #include <tlx/concepts.hpp>
 
-namespace cortex::_fw::avx2 {
+namespace cortex::_fw::kernels {
     template <tlx::tmtype_like T, class Op>
     void binary_row(const Op& op, const T* a, std::int64_t sa, const T* b, std::int64_t sb, T* o, const std::int64_t n) noexcept {
         std::int64_t i = 0;
@@ -19,12 +19,12 @@ namespace cortex::_fw::avx2 {
                 avx2::storeu(o + i, op(avx2::loadu(a + i), avx2::loadu(b + i)));
             }
         } else if (sa == 1 && sb == 0) {
-            const vec8f vb = avx2::set1(b[0]);
+            const avx2::vec8f vb = avx2::set1(b[0]);
             for (; i + 8 <= n; i += 8) {
                 avx2::storeu(o + i, op(avx2::loadu(a + i), vb));
             }
         } else if (sa == 0 && sb == 1) {
-            const vec8f va = avx2::set1(a[0]);
+            const avx2::vec8f va = avx2::set1(a[0]);
             for (; i + 8 <= n; i += 8) {
                 avx2::storeu(o + i, op(va, avx2::loadu(b + i)));
             }
@@ -52,7 +52,7 @@ namespace cortex::_fw::avx2 {
         std::int64_t idx[MAX_DIMS] = {};
         std::int64_t oa = 0, ob = 0, oo = 0;
         for (;;) {
-            binary_row(op, a + oa, sa, b + ob, sb, out + oo, L);
+            kernels::binary_row(op, a + oa, sa, b + ob, sb, out + oo, L);
             int dim = static_cast<int>(d) - 2;
             for (; dim >= 0; --dim) {
                 ++idx[dim];

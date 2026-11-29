@@ -12,7 +12,7 @@ namespace cortex::_fw {
     [[nodiscard]]
     bool broadcast_shape(const tlx::vec<std::int64_t, MAX_DIMS>& x1, const tlx::vec<std::int64_t, MAX_DIMS>& x2, tlx::vec<std::int64_t, MAX_DIMS>& x3) noexcept;
     [[nodiscard]]
-    tlx::vec<std::int64_t, MAX_DIMS> expand_strides(const tlx::vec<std::int64_t, MAX_DIMS>& in_shape, const tlx::vec<std::int64_t, MAX_DIMS>& in_stride, tlx::vec<std::int64_t, MAX_DIMS>& out_shape) noexcept;
+    tlx::vec<std::int64_t, MAX_DIMS> expand_strides(const tlx::vec<std::int64_t, MAX_DIMS>& in_shape, const tlx::vec<std::int64_t, MAX_DIMS>& in_stride, const tlx::vec<std::int64_t, MAX_DIMS>& out_shape) noexcept;
 
     template<std::size_t K>
     struct BroadcastPlan {

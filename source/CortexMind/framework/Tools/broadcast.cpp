@@ -21,7 +21,7 @@ bool cortex::_fw::broadcast_shape(const tlx::vec<std::int64_t, MAX_DIMS>& x1, co
     return true;
 }
 
-tlx::vec<std::int64_t, MAX_DIMS> cortex::_fw::expand_strides(const tlx::vec<std::int64_t, MAX_DIMS>& in_shape, const tlx::vec<std::int64_t, MAX_DIMS>& in_stride, tlx::vec<std::int64_t, MAX_DIMS>& out_shape) noexcept {
+tlx::vec<std::int64_t, MAX_DIMS> cortex::_fw::expand_strides(const tlx::vec<std::int64_t, MAX_DIMS>& in_shape, const tlx::vec<std::int64_t, MAX_DIMS>& in_stride, const tlx::vec<std::int64_t, MAX_DIMS>& out_shape) noexcept {
     const std::size_t r = out_shape.size();
     tlx::vec<std::int64_t, MAX_DIMS> output;
     output.resize(r, 0);
