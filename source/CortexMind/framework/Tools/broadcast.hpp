@@ -9,11 +9,43 @@
 #include <tlx/vector.hpp>
 
 namespace cortex::_fw {
+    /**
+     * @brief Computes the broadcast-compatible shape of two tensors.
+     *
+     * Dimensions are compared from the trailing axis. Two dimensions are
+     * compatible when they are equal or at least one of them is 1.
+     *
+     * @param x1 First input shape.
+     * @param x2 Second input shape.
+     * @param x3 Output shape produced by broadcasting.
+     * @return True if the shapes are broadcast-compatible, false otherwise.
+     */
     [[nodiscard]]
     bool broadcast_shape(const tlx::vec<std::int64_t, MAX_DIMS>& x1, const tlx::vec<std::int64_t, MAX_DIMS>& x2, tlx::vec<std::int64_t, MAX_DIMS>& x3) noexcept;
+    /**
+     * @brief Expands input strides to match a broadcast output shape.
+     *
+     * Missing leading dimensions are assigned a stride of zero.
+     * Dimensions expanded from size 1 also receive a zero stride,
+     * allowing the same input element to be reused across the output axis.
+     *
+     * @param in_shape Original input shape.
+     * @param in_stride Original input strides.
+     * @param out_shape Target broadcast shape.
+     * @return Strides aligned with the target shape.
+     */
     [[nodiscard]]
     tlx::vec<std::int64_t, MAX_DIMS> expand_strides(const tlx::vec<std::int64_t, MAX_DIMS>& in_shape, const tlx::vec<std::int64_t, MAX_DIMS>& in_stride, const tlx::vec<std::int64_t, MAX_DIMS>& out_shape) noexcept;
 
+    /**
+     * @brief Describes a simplified iteration plan for a broadcast operation.
+     *
+     * Adjacent dimensions that can be traversed contiguously across all
+     * operands are merged into a single dimension. The resulting shape and
+     * strides can be used to simplify multidimensional iteration.
+     *
+     * @tparam K Number of input operands represented by the plan.
+     */
     template<std::size_t K>
     struct BroadcastPlan {
         std::size_t ndim = 0;
@@ -21,6 +53,21 @@ namespace cortex::_fw {
         std::int64_t stride[K][MAX_DIMS]{};
     };
 
+    /**
+     * @brief Builds a simplified iteration plan for broadcast operands.
+     *
+     * Singleton dimensions are removed, and adjacent dimensions are merged
+     * when their strides are compatible for every operand.
+     *
+     * If the output contains zero elements, the plan is represented by
+     * a single zero-sized dimension. If all dimensions are singleton
+     * dimensions, the plan is represented as a single dimension of size 1.
+     *
+     * @tparam K Number of input operands.
+     * @param out_shape Broadcast output shape.
+     * @param strides Original strides for each input operand.
+     * @return A simplified broadcast iteration plan.
+     */
     template <std::size_t K>
     [[nodiscard]] BroadcastPlan<K> make_plan(const tlx::vec<std::int64_t, MAX_DIMS>& out_shape, const std::array<tlx::vec<std::int64_t, MAX_DIMS>, K>& strides) {
         BroadcastPlan<K> output;
@@ -76,6 +123,16 @@ namespace cortex::_fw {
         return output;
     }
 
+    /**
+     * @brief Identifies the axes expanded during broadcasting.
+     *
+     * An output axis is marked when the corresponding input dimension
+     * is 1 but the output dimension is greater than 1.
+     *
+     * @param x1 Input shape.
+     * @param x3 Broadcast output shape.
+     * @return Bitmask in which bit i indicates that axis i was expanded.
+     */
     [[nodiscard]]
     std::uint32_t reduce_axes(const tlx::vec<std::int64_t, MAX_DIMS>& x1, tlx::vec<std::int64_t, MAX_DIMS>& x3) noexcept;
 } //namespace cortex::_fw

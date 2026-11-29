@@ -6,6 +6,12 @@
 #define CORTEXMIND_FRAMEWORK_ENGINE_KERNEL_OPS_VIRTUAL_BASE_HPP
 
 namespace cortex::_fw::ops {
+    /**
+     * @brief Base class for kernel operation structures.
+     *
+     * Provides a common polymorphic interface for kernel operations
+     * through a virtual destructor.
+     */
     struct OpBase {
         virtual ~OpBase() = default;
     };

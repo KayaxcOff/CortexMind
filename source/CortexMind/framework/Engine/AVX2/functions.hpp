@@ -29,7 +29,6 @@ namespace cortex::_fw::avx2 {
     [[nodiscard]]
     inline vec8f load(const std::int32_t* src) {
         const __m256i v = _mm256_load_si256(reinterpret_cast<const __m256i*>(src));
-
         return _mm256_cvtepi32_ps(v);
     }
 
@@ -113,9 +112,8 @@ namespace cortex::_fw::avx2 {
      * @return A vector containing the converted values.
      */
     [[nodiscard]]
-    inline __m256 loadu(const int32_t* src){
+    inline __m256 loadu(const std::int32_t* src){
         const __m256i v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(src));
-
         return _mm256_cvtepi32_ps(v);
     }
 
@@ -182,6 +180,18 @@ namespace cortex::_fw::avx2 {
         _mm_storeu_si128(reinterpret_cast<vec4i*>(raw), h);
     }
 
+    /**
+     * @brief Loads strided elements into a vector.
+     *
+     * Converts the selected elements to float and zero-fills
+     * the remaining vector lanes.
+     *
+     * @tparam T Source element type.
+     * @param src Pointer to the source data.
+     * @param stride Distance between consecutive source elements.
+     * @param n Number of elements to load.
+     * @return Vector containing the loaded elements.
+     */
     template<typename T>
     [[nodiscard]]
     vec8f loadn(const T* src, const std::int64_t stride, const std::size_t n) {
@@ -191,6 +201,17 @@ namespace cortex::_fw::avx2 {
         }
         return loadu(tmp);
     }
+    /**
+     * @brief Stores vector elements into a destination array.
+     *
+     * Converts and stores the first n vector elements
+     * using the destination element type.
+     *
+     * @tparam T Destination element type.
+     * @param dst Pointer to the destination data.
+     * @param src Source vector.
+     * @param n Number of elements to store.
+     */
     template<typename T>
     void storen(T* dst, const vec8f& src, const std::size_t n) {
         alignas(32) float tmp[8];

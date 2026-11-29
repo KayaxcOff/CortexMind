@@ -11,6 +11,23 @@
 #include <tlx/concepts.hpp>
 
 namespace cortex::_fw::kernels {
+    /**
+     * @brief Applies a binary operation to a single row using AVX2.
+     *
+     * Supports contiguous, scalar-broadcast, and strided input access.
+     * Processes eight elements per AVX2 iteration and handles any remaining
+     * elements with a partial vector operation.
+     *
+     * @tparam T Element type.
+     * @tparam Op Binary operation callable accepting two AVX2 vectors.
+     * @param op Binary operation to apply.
+     * @param a Pointer to the first input row.
+     * @param sa Stride of the first input along the row.
+     * @param b Pointer to the second input row.
+     * @param sb Stride of the second input along the row.
+     * @param o Pointer to the output row.
+     * @param n Number of elements to process.
+     */
     template <tlx::tmtype_like T, class Op>
     void binary_row(const Op& op, const T* a, std::int64_t sa, const T* b, std::int64_t sb, T* o, const std::int64_t n) noexcept {
         std::int64_t i = 0;
@@ -39,6 +56,21 @@ namespace cortex::_fw::kernels {
         }
     }
 
+    /**
+     * @brief Executes a binary tensor operation with broadcasting support.
+     *
+     * Iterates over the simplified dimensions in the broadcast plan and
+     * delegates each innermost row to binary_row. Input and output offsets
+     * are advanced according to their respective strides.
+     *
+     * @tparam T Tensor element type.
+     * @tparam OpType Binary operation type derived from ops::OpBase.
+     * @param plan Broadcast iteration plan containing the output shape
+     *             and the strides of both inputs and the output.
+     * @param a Pointer to the first input tensor data.
+     * @param b Pointer to the second input tensor data.
+     * @param out Pointer to the output tensor data.
+     */
     template <tlx::tmtype_like T, tlx::extend<ops::OpBase> OpType>
     void BinaryBroadcast(const BroadcastPlan<3>& plan, const T* a, const T* b, T* out) noexcept {
         const OpType op{};
@@ -70,6 +102,6 @@ namespace cortex::_fw::kernels {
             }
         }
     }
-} //namespace cortex::_fw::avx2
+} //namespace cortex::_fw::kernels
 
 #endif //CORTEXMIND_FRAMEWORK_ENGINE_KERNELS_BROADCAST_HPP
