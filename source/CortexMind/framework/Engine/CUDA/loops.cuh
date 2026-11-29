@@ -5,6 +5,7 @@
 #ifndef CORTEXMIND_FRAMEWORK_ENGINE_CUDA_LOOPS_CUH
 #define CORTEXMIND_FRAMEWORK_ENGINE_CUDA_LOOPS_CUH
 
+#include <cstddef>
 #include <device_launch_parameters.h>
 
 #define CXM_VEC_FOR(idx, n)                                                                 \

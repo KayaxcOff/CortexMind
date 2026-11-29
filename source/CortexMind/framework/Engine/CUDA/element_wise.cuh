@@ -1,0 +1,16 @@
+//
+// Created by muham on 29.11.2026.
+//
+
+#ifndef CORTEXMIND_FRAMEWORK_ENGINE_CUDA_ELEMENT_WISE_CUH
+#define CORTEXMIND_FRAMEWORK_ENGINE_CUDA_ELEMENT_WISE_CUH
+
+#include <CortexMind/framework/Tensor/attribute.hpp>
+
+namespace cortex::_fw::nv {
+    struct ElementWise {
+        static void square(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+    };
+} //namespace cortex::_fw::nv
+
+#endif //CORTEXMIND_FRAMEWORK_ENGINE_CUDA_ELEMENT_WISE_CUH

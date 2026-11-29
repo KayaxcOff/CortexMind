@@ -70,7 +70,7 @@ void Scalar::mul(TensorAttribute &x1, float value) noexcept {
 
 void Scalar::div(TensorAttribute &x1, float value) noexcept {
     visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
-        int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
+       int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Scalar<T, ops::Div><<<grid, kBlockSize>>>(x1.as<T>(), static_cast<T>(value), x1.size());
     });

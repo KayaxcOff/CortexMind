@@ -8,10 +8,11 @@
 #include <cstddef>
 
 namespace cortex::_fw::nv {
-    constexpr int kBlockSize = 256;
+    inline constexpr std::size_t kBlockSize = 256;
+    inline constexpr std::size_t kMaxGrid = 2147483647;
 
     [[nodiscard]]
-    int grid_size(std::size_t n, std::size_t byte);
+    int grid_size(std::size_t n, std::size_t per_thread = 1) noexcept;
 } //namespace cortex::_fw::nv
 
 #endif //CORTEXMIND_FRAMEWORK_ENGINE_CUDA_GRID_CUH

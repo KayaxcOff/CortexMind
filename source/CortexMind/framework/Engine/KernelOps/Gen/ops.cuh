@@ -117,6 +117,33 @@ namespace cortex::_fw::ops {
             return x1 / x2;
         }
     };
+
+    struct Square : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x) const noexcept {
+            return make_float4(x.x * x.x, x.y * x.y, x.z * x.z, x.w * x.w);
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x) const noexcept {
+            return __hmul2(x, x);
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x) const noexcept {
+            return __hmul2(x, x);
+        }
+        CXM_DH
+        float operator()(const float x) const noexcept {
+            return x * x;
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x) const noexcept {
+            return x * x;
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x) const noexcept {
+            return x * x;
+        }
+    };
 } //namespace cortex::_fw::ops
 
 #endif //CORTEXMIND_FRAMEWORK_ENGINE_KERNEL_OPS_GEN_OPS_CUH
