@@ -10,6 +10,7 @@
 namespace cortex::_fw::nv {
     struct ElementWise {
         static void square(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void pow(const TensorAttribute& x1, float value, TensorAttribute& x3) noexcept;
         static void sqrt(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
         static void rsqrt(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
         static void log(const TensorAttribute& x1, TensorAttribute& x3) noexcept;

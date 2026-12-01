@@ -145,6 +145,33 @@ namespace cortex::_fw::ops {
         }
     };
 
+    struct Pow : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x1, const float4 x2) const noexcept {
+            return make_float4(powf(x1.x, x2.x), powf(x1.y, x2.y), powf(x1.z, x2.z), powf(x1.w, x2.w));
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x1, const __nv_bfloat162& x2) const noexcept {
+            return make_bfloat162(powf(x1.x, x2.x), powf(x1.y, x2.y));
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x1, const __nv_half2& x2) const noexcept {
+            return make_half2(powf(x1.x, x2.x), powf(x1.y, x2.y));
+        }
+        CXM_DH
+        float operator()(const float x1, const float x2) const noexcept {
+            return powf(x1, x2);
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x1, const tlx::bfloat16 x2) const noexcept {
+            return powf(static_cast<float>(x1), static_cast<float>(x2));
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x1, const tlx::half x2) const noexcept {
+            return powf(static_cast<float>(x1), static_cast<float>(x2));
+        }
+    };
+
     struct Sqrt : OpBase {
         CXM_DH
         float4 operator()(const float4 x) const noexcept {
@@ -191,11 +218,11 @@ namespace cortex::_fw::ops {
         }
         CXM_DH
         tlx::bfloat16 operator()(const tlx::bfloat16 x) const noexcept {
-            return hsqrt(static_cast<__nv_bfloat16>(x));
+            return hrsqrt(static_cast<__nv_bfloat16>(x));
         }
         CXM_DH
         tlx::half operator()(const tlx::half x) const noexcept {
-            return hsqrt(static_cast<__nv_half>(x));
+            return hrsqrt(static_cast<__nv_half>(x));
         }
     };
 
