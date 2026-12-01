@@ -306,6 +306,60 @@ namespace cortex::_fw::ops {
             return erff(static_cast<float>(x));
         }
     };
+
+    struct Sin : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x) const noexcept {
+            return make_float4(sinf(x.x), sinf(x.y), sinf(x.z), sinf(x.w));
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x) const noexcept {
+            return h2sin(x);
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x) const noexcept {
+            return h2sin(x);
+        }
+        CXM_DH
+        float operator()(const float x) const noexcept {
+            return sinf(x);
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x) const noexcept {
+            return hsin(static_cast<__nv_bfloat16>(x));
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x) const noexcept {
+            return hsin(static_cast<__nv_half>(x));
+        }
+    };
+
+    struct Cos : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x) const noexcept {
+            return make_float4(cosf(x.x), cosf(x.y), cosf(x.z), cosf(x.w));
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x) const noexcept {
+            return h2cos(x);
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x) const noexcept {
+            return h2cos(x);
+        }
+        CXM_DH
+        float operator()(const float x) const noexcept {
+            return cosf(x);
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x) const noexcept {
+            return hcos(static_cast<__nv_bfloat16>(x));
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x) const noexcept {
+            return hcos(static_cast<__nv_half>(x));
+        }
+    };
 } //namespace cortex::_fw::ops
 
 #endif //CORTEXMIND_FRAMEWORK_ENGINE_KERNEL_OPS_GEN_OPS_CUH

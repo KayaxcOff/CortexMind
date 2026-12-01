@@ -16,6 +16,8 @@ namespace cortex::_fw::nv {
         static void log(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
         static void exp(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
         static void erf(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void sin(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void cos(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
     };
 } //namespace cortex::_fw::nv
 
