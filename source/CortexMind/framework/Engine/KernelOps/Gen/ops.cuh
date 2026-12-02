@@ -360,6 +360,33 @@ namespace cortex::_fw::ops {
             return hcos(static_cast<__nv_half>(x));
         }
     };
+
+    struct Abs : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x) const noexcept {
+            return make_float4(abs(x.x), abs(x.y), abs(x.z), abs(x.w));
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x) const noexcept {
+            return __habs2(x);
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x) const noexcept {
+            return __habs2(x);
+        }
+        CXM_DH
+        float operator()(const float x) const noexcept {
+            return abs(x);
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x) const noexcept {
+            return __habs(static_cast<__nv_bfloat16>(x));
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x) const noexcept {
+            return __habs(static_cast<__nv_half>(x));
+        }
+    };
 } //namespace cortex::_fw::ops
 
 #endif //CORTEXMIND_FRAMEWORK_ENGINE_KERNEL_OPS_GEN_OPS_CUH

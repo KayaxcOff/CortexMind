@@ -84,3 +84,11 @@ void ElementWise::cos(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
         kernels::Unary<T, ops::Cos><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), x1.size());
     });
 }
+
+void ElementWise::abs(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
+
+        kernels::Unary<T, ops::Abs>(x1.as<T>(), x3.as<T>(), x1.size());
+    });
+}
