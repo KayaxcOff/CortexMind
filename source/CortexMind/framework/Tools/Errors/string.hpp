@@ -7,13 +7,13 @@
 
 #include <CortexMind/framework/Tools/Errors/level.hpp>
 #include <CortexMind/framework/Tools/Errors/type.hpp>
-#include <tlx/string.hpp>
+#include <string>
 
 namespace cortex::_fw::errors {
     [[nodiscard]]
-    tlx::vstring as_string(LogLevel item);
+    std::string asString(LogLevel item);
     [[nodiscard]]
-    tlx::vstring as_string(ErrType item);
+    std::string asString(ErrType item);
 } //namespace cortex::_fw::errors
 
 #endif //CORTEXMIND_FRAMEWORK_TOOLS_ERRORS_AS_STRING_HPP

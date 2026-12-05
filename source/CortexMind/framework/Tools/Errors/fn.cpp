@@ -4,7 +4,7 @@
 
 #include "CortexMind/framework/Tools/Errors/fn.hpp"
 #include <CortexMind/framework/Tools/ConsoleLog/w.hpp>
-#include <CortexMind/framework/Tools/Errors/as_string.hpp>
+#include <CortexMind/framework/Tools/Errors/string.hpp>
 #include <string_view>
 
 using namespace cortex::_fw::errors;
@@ -26,7 +26,7 @@ namespace {
     }
 } //unnamed namespace
 
-void cortex::_fw::errors::error_fn(bool cond, tlx::vstring msg, LogLevel level, const std::source_location &sloc) {
+void cortex::_fw::errors::error_fn(const bool cond, const char* msg, const LogLevel level, const std::source_location &sloc) {
     if (cond) {
         WLog(level) << "[" << as_string(level) << "] : " << msg << "\n" <<
         "[" << trimFile(sloc.file_name()) << "] | " << sloc.line() << std::endl;

@@ -3,12 +3,12 @@
 //
 
 #include "CortexMind/framework/Engine/CUDA/handle.cuh"
-#include <CortexMind/framework/Tools/Errors/functions.cuh>
+#include <CortexMind/framework/Tools/Errors/fn.cuh>
 
 using namespace cortex::_fw::nv;
 
 handle::handle() : m_value(nullptr) {
-    errors::exitIf(cublasCreate_v2(&this->m_value), "Creating cuBLAS handle has failed");
+    CXM_CUBLAS_EXIT_IF(cublasCreate_v2(&this->m_value), "Creating cuBLAS handle has failed");
 }
 
 handle::handle(handle &&other) noexcept {
@@ -19,5 +19,5 @@ handle::handle(handle &&other) noexcept {
 }
 
 handle::~handle() {
-    errors::exitIf(cublasDestroy_v2(this->m_value), "Destroying cuBLAS handle has failed");
+    CXM_CUBLAS_EXIT_IF(cublasDestroy_v2(this->m_value), "Destroying cuBLAS handle has failed");
 }

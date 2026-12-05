@@ -2,11 +2,11 @@
 // Created by muham on 21.11.2026.
 //
 
-#include "CortexMind/framework/Tools/Errors/as_string.hpp"
+#include "CortexMind/framework/Tools/Errors/string.hpp"
 
 using namespace cortex::_fw::errors;
 
-tlx::vstring cortex::_fw::errors::as_string(const LogLevel item) {
+std::string cortex::_fw::errors::asString(const LogLevel item) {
     switch (item) {
         case LogLevel::kERROR:
             return "ERROR";
@@ -21,7 +21,7 @@ tlx::vstring cortex::_fw::errors::as_string(const LogLevel item) {
     }
 }
 
-tlx::vstring cortex::_fw::errors::as_string(const ErrType item) {
+std::string cortex::_fw::errors::asString(const ErrType item) {
     switch (item) {
         case SHAPE_MISMATCH:
             return "shape mismatch";

@@ -7,7 +7,8 @@
 
 #include <CortexMind/framework/Memory/device_type.hpp>
 #include <CortexMind/framework/Shape/shape.hpp>
-#include <CortexMind/framework/Tools/Errors/functions.hpp>
+#include <CortexMind/framework/Tools/Errors/fn.hpp>
+#include <CortexMind/framework/Types/string.hpp>
 #include <CortexMind/framework/Types/dtype.hpp>
 #include <CortexMind/framework/Types/traits.hpp>
 #include <tlx/concepts.hpp>
@@ -36,7 +37,7 @@ namespace cortex::_fw {
         template<tlx::ttype_like T>
         [[nodiscard]]
         T* as() noexcept {
-            errors::exitIf(ttype_of<T> != this->m_dtype, errors::DTYPE_MISMATCH);
+            CXM_EXIT_IF(ttype_of<T> != this->m_dtype, "Tensor's type is " + asString(this->m_dtype));
             return reinterpret_cast<T*>(this->m_data) + this->m_shape.getOffset();
         }
         /**
@@ -51,7 +52,7 @@ namespace cortex::_fw {
         template<tlx::ttype_like T>
         [[nodiscard]]
         const T* as() const noexcept {
-            errors::exitIf(ttype_of<T> != this->m_dtype, errors::DTYPE_MISMATCH);
+            CXM_EXIT_IF(ttype_of<T> != this->m_dtype, "Tensor's type is " + asString(this->m_dtype));
             return reinterpret_cast<const T*>(this->m_data) + this->m_shape.getOffset();
         }
 

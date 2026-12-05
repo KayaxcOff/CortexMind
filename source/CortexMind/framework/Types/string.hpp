@@ -6,7 +6,7 @@
 #define CORTEXMIND_FRAMEWORK_TYPES_AS_STRING_HPP
 
 #include <CortexMind/framework/Types/dtype.hpp>
-#include <tlx/string.hpp>
+#include <string>
 
 namespace cortex::_fw {
     /**
@@ -16,7 +16,7 @@ namespace cortex::_fw {
      * @return String representation of the data type.
      */
     [[nodiscard]]
-    tlx::vstring as_string(DType item);
+    std::string asString(DType item);
 } //namespace cortex::_fw
 
 #endif //CORTEXMIND_FRAMEWORK_TYPES_AS_STRING_HPP

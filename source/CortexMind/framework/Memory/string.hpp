@@ -6,7 +6,7 @@
 #define CORTEXMIND_AS_STRING_HPP
 
 #include <CortexMind/framework/Memory/device_type.hpp>
-#include <tlx/string.hpp>
+#include <string>
 
 namespace cortex::_fw {
     /**
@@ -16,7 +16,7 @@ namespace cortex::_fw {
      * @return String representation of the device type.
      */
     [[nodiscard]]
-    tlx::vstring as_string(DeviceType item);
+    std::string asString(DeviceType item);
 } //namespace cortex::_fw
 
 #endif //CORTEXMIND_AS_STRING_HPP

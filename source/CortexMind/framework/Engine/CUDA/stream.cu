@@ -3,13 +3,13 @@
 //
 
 #include "CortexMind/framework/Engine/CUDA/stream.cuh"
-#include <CortexMind/framework/Tools/Errors/functions.cuh>
+#include <CortexMind/framework/Tools/Errors/fn.cuh>
 #include <tlx/utility.hpp>
 
 using namespace cortex::_fw::nv;
 
 stream::stream() : m_value(nullptr) {
-    errors::exitIf(cudaStreamCreate(&this->m_value));
+    CXM_CUDA_EXIT_IF(cudaStreamCreate(&this->m_value), "Creating stream has failed");
 }
 
 stream::stream(stream &&other) noexcept {
@@ -17,9 +17,9 @@ stream::stream(stream &&other) noexcept {
 }
 
 stream::~stream() {
-    errors::exitIf(cudaStreamDestroy(this->m_value));
+    CXM_CUDA_EXIT_IF(cudaStreamDestroy(this->m_value), "Destroying stream has failed");
 }
 
 void stream::synchronize() const noexcept {
-    errors::exitIf(cudaStreamSynchronize(this->m_value));
+    CXM_CUDA_EXIT_IF(cudaStreamSynchronize(this->m_value), "Synchronizing stream has failed");
 }

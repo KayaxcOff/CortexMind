@@ -3,7 +3,7 @@
 //
 
 #include "CortexMind/framework/Memory/device.hpp"
-#include <CortexMind/framework/Memory/as_string.hpp>
+#include <CortexMind/framework/Memory/string.hpp>
 
 using namespace cortex::_fw;
 
