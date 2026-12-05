@@ -89,6 +89,30 @@ void ElementWise::abs(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
     visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
-        kernels::Unary<T, ops::Abs>(x1.as<T>(), x3.as<T>(), x1.size());
+        kernels::Unary<T, ops::Abs><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), x1.size());
+    });
+}
+
+void ElementWise::neg(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
+
+        kernels::Unary<T, ops::Neg><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), x1.size());
+    });
+}
+
+void ElementWise::rcp(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
+
+        kernels::Unary<T, ops::Rcp><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), x1.size());
+    });
+}
+
+void ElementWise::sign(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
+
+        kernels::Unary<T, ops::Sign><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), x1.size());
     });
 }

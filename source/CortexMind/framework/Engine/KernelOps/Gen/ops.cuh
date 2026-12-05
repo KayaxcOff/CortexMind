@@ -7,6 +7,7 @@
 
 #include <CortexMind/framework/Engine/KernelOps/Virtual/base.cuh>
 #include <tlx/float.hpp>
+#include <cuda_bf16.h>
 #include <cuda_fp16.h>
 
 namespace cortex::_fw::ops {
@@ -115,6 +116,70 @@ namespace cortex::_fw::ops {
         CXM_DH
         tlx::half operator()(const tlx::half x1, const tlx::half& x2) const noexcept {
             return x1 / x2;
+        }
+    };
+
+    struct Max : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x1, const float4 x2) const noexcept {
+            return make_float4(
+                x1.x > x2.x ? x1.x : x2.x,
+                x1.y > x2.y ? x1.y : x2.y,
+                x1.z > x2.z ? x1.z : x2.z,
+                x1.w > x2.w ? x1.w : x2.w
+            );
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x1, const __nv_bfloat162& x2) const noexcept {
+            return __hmax2(x1, x2);
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x1, const __nv_half2& x2) const noexcept {
+            return __hmax2(x1, x2);
+        }
+        CXM_DH
+        float operator()(const float x1, const float x2) const noexcept {
+            return x1 > x2 ? x1 : x2;
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x1, const tlx::bfloat16 x2) const noexcept {
+            return x1 > x2 ? x1 : x2;
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x1, const tlx::half x2) const noexcept {
+            return x1 > x2 ? x1 : x2;
+        }
+    };
+
+    struct Min : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x1, const float4 x2) const noexcept {
+            return make_float4(
+                x1.x > x2.x ? x2.x : x1.x,
+                x1.y > x2.y ? x2.y : x1.y,
+                x1.z > x2.z ? x2.z : x1.z,
+                x1.w > x2.w ? x2.w : x1.w
+            );
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x1, const __nv_bfloat162& x2) const noexcept {
+            return __hmin2(x1, x2);
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x1, const __nv_half2& x2) const noexcept {
+            return __hmin2(x1, x2);
+        }
+        CXM_DH
+        float operator()(const float x1, const float x2) const noexcept {
+            return x1 > x2 ? x2 : x1;
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x1, const tlx::bfloat16 x2) const noexcept {
+            return x1 > x2 ? x2 : x1;
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x1, const tlx::half x2) const noexcept {
+            return x1 > x2 ? x2 : x1;
         }
     };
 
@@ -385,6 +450,104 @@ namespace cortex::_fw::ops {
         CXM_DH
         tlx::half operator()(const tlx::half x) const noexcept {
             return __habs(static_cast<__nv_half>(x));
+        }
+    };
+
+    struct Neg : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x) const noexcept {
+            return make_float4(-x.x, -x.y, -x.z, -x.w);
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x) const noexcept {
+            return __hneg2(x);
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x) const noexcept {
+            return __hneg2(x);
+        }
+        CXM_DH
+        float operator()(const float x) const noexcept {
+            return -x;
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x) const noexcept {
+            return tlx::bfloat16(-1.f) * x;
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x) const noexcept {
+            return tlx::half(-1.f) * x;
+        }
+    };
+
+    struct Rcp : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x) const noexcept {
+            return make_float4(1.f / x.x, 1.f / x.y, 1.f / x.z, 1.f / x.w);
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x) const noexcept {
+            return h2rcp(x);
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x) const noexcept {
+            return h2rcp(x);
+        }
+        CXM_DH
+        float operator()(const float x) const noexcept {
+            return 1.f / x;
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x) const noexcept {
+            return 1.f / static_cast<float>(x);
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x) const noexcept {
+            return 1.f / static_cast<float>(x);
+        }
+    };
+
+    struct Sign : OpBase {
+        CXM_DH
+        float4 operator()(const float4 x) const noexcept {
+            return make_float4(
+                x.x > 0.f ? 1.f : (x.x < 0.f ? -1.f : 0.f),
+                x.y > 0.f ? 1.f : (x.y < 0.f ? -1.f : 0.f),
+                x.z > 0.f ? 1.f : (x.z < 0.f ? -1.f : 0.f),
+                x.w > 0.f ? 1.f : (x.w < 0.f ? -1.f : 0.f)
+            );
+        }
+        CXM_DH
+        __nv_bfloat162 operator()(const __nv_bfloat162& x) const noexcept {
+            const auto fx = static_cast<float>(x.x);
+            const auto fy = static_cast<float>(x.y);
+            return make_bfloat162(
+                fx > 0.f ? 1.f : (fx < 0.f ? -1.f : 0.f),
+                fy > 0.f ? 1.f : (fy < 0.f ? -1.f : 0.f)
+            );
+        }
+        CXM_DH
+        __nv_half2 operator()(const __nv_half2& x) const noexcept {
+            const float fx = __low2float(x);
+            const float fy = __high2float(x);
+            return make_half2(
+                fx > 0.f ? 1.f : (fx < 0.f ? -1.f : 0.f),
+                fy > 0.f ? 1.f : (fy < 0.f ? -1.f : 0.f)
+            );
+        }
+        CXM_DH
+        float operator()(const float x) const noexcept {
+            return x > 0.f ? 1.f : (x < 0.f ? -1.f : 0.f);
+        }
+        CXM_DH
+        tlx::bfloat16 operator()(const tlx::bfloat16 x) const noexcept {
+            const auto fx = static_cast<float>(x);
+            return fx > 0.f ? 1.f : (fx < 0.f ? -1.f : 0.f);
+        }
+        CXM_DH
+        tlx::half operator()(const tlx::half x) const noexcept {
+            const auto fx = static_cast<float>(x);
+            return fx > 0.f ? 1.f : (fx < 0.f ? -1.f : 0.f);
         }
     };
 } //namespace cortex::_fw::ops

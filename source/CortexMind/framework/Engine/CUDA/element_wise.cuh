@@ -19,6 +19,9 @@ namespace cortex::_fw::nv {
         static void sin(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
         static void cos(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
         static void abs(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void neg(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void rcp(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void sign(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
     };
 } //namespace cortex::_fw::nv
 
