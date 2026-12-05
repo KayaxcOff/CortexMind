@@ -3,7 +3,7 @@
 //
 
 #include "CortexMind/framework/Memory/mem.hpp"
-#include <CortexMind/framework/Tools/Errors/functions.hpp>
+#include <CortexMind/framework/Tools/Errors/fn.hpp>
 #include <tlx/memory.hpp>
 #include <iterator>
 
@@ -18,16 +18,16 @@ TrackedMem::TrackedMem(const std::size_t bytes) {
     this->m_size = 0;
 
     this->m_buffer = static_cast<std::byte *>(tlx::malloc(bytes, kAlignment));
-    errors::exitIf( this->m_buffer == nullptr, "Buffer is nullptr");
+    CXM_EXIT_IF( this->m_buffer == nullptr, "Buffer is nullptr");
 
-    this->m_arenas.emplace(0, Arena{0, bytes, false});
+    //this->m_arenas.emplace(0, Arena{0, bytes, false});
 }
 
 TrackedMem::~TrackedMem() {
     tlx::free(this->m_buffer, kAlignment);
 }
 
-std::byte *TrackedMem::allocate(const std::size_t count, const std::size_t alignment) {
+std::byte *TrackedMem::allocate(const std::size_t count, const std::size_t alignment) noexcept {
     std::lock_guard lock(this->m_mutex);
 
     for (auto it = this->m_arenas.begin(); it != this->m_arenas.end(); ++it) {

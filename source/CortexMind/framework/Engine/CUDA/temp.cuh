@@ -17,14 +17,16 @@ namespace cortex::_fw::nv {
         ~temp();
 
         [[nodiscard]]
-        void* get(std::size_t bytes);
+        std::byte* offset(std::size_t bytes);
+        [[nodiscard]]
+        cudaStream_t getStream() const noexcept;
 
         void reset() noexcept;
 
         temp& operator=(const temp&) = delete;
         temp& operator=(temp&&) = delete;
     private:
-        void* m_value;
+        std::byte* m_value;
         stream m_stream;
         std::size_t m_offset;
     };

@@ -27,16 +27,20 @@ temp::~temp() {
     }
 }
 
-void *temp::get(const std::size_t bytes) {
+std::byte *temp::offset(const std::size_t bytes) {
     const std::size_t alignOffset = tlx::alignUp(this->m_offset, kAlignment);
 
     CXM_EXIT_IF(alignOffset + bytes > kCapacity, "Temp memory exhausted!");
 
-    void* output = this->m_value + alignOffset;
+    std::byte* output = this->m_value + alignOffset;
 
     this->m_offset = alignOffset + bytes;
 
     return output;
+}
+
+cudaStream_t temp::getStream() const noexcept {
+    return this->m_stream;
 }
 
 void temp::reset() noexcept {
