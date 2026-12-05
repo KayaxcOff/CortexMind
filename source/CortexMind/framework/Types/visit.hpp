@@ -5,7 +5,7 @@
 #ifndef CORTEXMIND_FRAMEWORK_TYPES_VISIT_HPP
 #define CORTEXMIND_FRAMEWORK_TYPES_VISIT_HPP
 
-#include <CortexMind/framework/Tools/Errors/functions.hpp>
+#include <CortexMind/framework/Tools/Errors/fn.hpp>
 #include <CortexMind/framework/Types/dtype.hpp>
 #include <tlx/float.hpp>
 #include <tlx/utility.hpp>
@@ -36,7 +36,7 @@ namespace cortex::_fw {
             }
             case DType::kUNK:
             default:
-                errors::exitIf(true, "unknown DType");
+                CXM_EXIT_IF(true, "unknown DType");
         }
     }
 } //namespace cortex::_fw

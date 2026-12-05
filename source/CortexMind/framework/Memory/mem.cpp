@@ -20,7 +20,7 @@ TrackedMem::TrackedMem(const std::size_t bytes) {
     this->m_buffer = static_cast<std::byte *>(tlx::malloc(bytes, kAlignment));
     CXM_EXIT_IF( this->m_buffer == nullptr, "Buffer is nullptr");
 
-    //this->m_arenas.emplace(0, Arena{0, bytes, false});
+    this->m_arenas.emplace(0, Arena{0, bytes, false});
 }
 
 TrackedMem::~TrackedMem() {
