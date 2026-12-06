@@ -9,7 +9,6 @@
 #include <source_location>
 
 namespace cortex::_fw::errors {
-    [[noreturn]]
     void error_fn_cuda(cudaError_t err, const char* msg, const std::source_location& sloc = std::source_location::current());
     void error_fn_cuBLAS(cublasStatus_t err, const char* msg, const std::source_location& sloc = std::source_location::current());
 } //namespace cortex::_fw::errors

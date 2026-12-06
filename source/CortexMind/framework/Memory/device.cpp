@@ -26,6 +26,5 @@ DeviceType TensorDevice::type() const noexcept {
 }
 
 std::string TensorDevice::ToString() const {
-    const auto output = as_string(this->m_value);
-    return output.str();
+    return asString(this->m_value);
 }

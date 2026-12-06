@@ -9,7 +9,6 @@
 #include <source_location>
 
 namespace cortex::_fw::errors {
-    [[noreturn]]
     void error_fn(bool cond, const char* msg, LogLevel level, const std::source_location& sloc = std::source_location::current());
 } //namespace cortex::_fw::errors
 

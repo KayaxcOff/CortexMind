@@ -18,6 +18,7 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Memory/string.cpp
         source/CortexMind/framework/Shape/operator.cpp
         source/CortexMind/framework/Shape/shape.cpp
+        source/CortexMind/framework/Storage/operator.cpp
         source/CortexMind/framework/Storage/storage.cpp
         source/CortexMind/framework/Tensor/attribute.cpp
         source/CortexMind/framework/Tools/ConsoleLog/ansi.cpp
