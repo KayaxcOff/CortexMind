@@ -30,7 +30,7 @@ namespace cortex::_fw {
         struct GradientPack {
             GradientPack(std::shared_ptr<TensorStorage> storage, std::shared_ptr<GradientFlow> flow, std::shared_ptr<Tensor> grad, const TensorShape& shape, DType type, bool requires_grad);
 
-            friend class cortex::_fw::Tensor;
+            friend class cortex::Tensor;
         private:
             std::shared_ptr<TensorStorage> storage;
             std::shared_ptr<GradientFlow> flow;

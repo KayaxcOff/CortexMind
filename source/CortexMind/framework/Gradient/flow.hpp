@@ -8,10 +8,10 @@
 #include <tlx/string.hpp>
 #include <string>
 
-namespace cortex::_fw {
+namespace cortex {
     class Tensor;
 
-    namespace meta {
+    namespace _fw::meta {
         struct GradientFlow {
             explicit GradientFlow(const char* name);
             virtual ~GradientFlow();
@@ -23,7 +23,7 @@ namespace cortex::_fw {
         private:
             tlx::vstring m_name;
         };
-    } //namespace meta
-} //namespace cortex::_fw
+    } //namespace _fw::meta
+} //namespace cortex
 
 #endif //CORTEXMIND_FRAMEWORK_GRADIENT_FLOW_HPP
