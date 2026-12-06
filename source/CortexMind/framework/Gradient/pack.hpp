@@ -15,17 +15,17 @@ namespace cortex::_fw {
 
     namespace meta {
         /**
-        * @brief A tensor is designed to own its own memory;
-        * however, the automatic differentiation component
-        * requires active access to the tensor. Consequently,
-        * simple copying is not feasible, nor can a standard "view"
-        * class be used, as mathematical functions are also required.
-        * `GradientPack` addresses this by leveraging the memory-sharing
-        * capabilities of `shared_ptr<>` to provide the tensor with "view"
-        * functionality.
-        * @code
-        * explicit Tensor(GradientPack& packed);
-        * @endcode
+         * @brief Stores the metadata and resources required for automatic differentiation.
+         *
+         * GradientPack holds the tensor storage, gradient computation flow,
+         * gradient tensor, shape, data type, and gradient requirement state.
+         *
+         * It provides the information needed to associate a tensor with
+         * its automatic differentiation state throughout gradient computation.
+         * Its role is similar to TensorAttribute, but it focuses on
+         * gradient tracking rather than general tensor metadata.
+         *
+         * Access is restricted to the Tensor class.
          */
         struct GradientPack {
             GradientPack(std::shared_ptr<TensorStorage> storage, std::shared_ptr<GradientFlow> flow, std::shared_ptr<Tensor> grad, const TensorShape& shape, DType type, bool requires_grad);

@@ -22,7 +22,7 @@ namespace cortex::_fw {
      */
     class TensorAttribute {
     public:
-        TensorAttribute(std::byte* data, TensorShape  shape, DType dtype, DeviceType device);
+        TensorAttribute(std::byte* data, TensorShape shape, DType dtype, DeviceType device);
         ~TensorAttribute();
 
         /**

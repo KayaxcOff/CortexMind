@@ -29,6 +29,7 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Tools/Errors/fn.cpp
         source/CortexMind/framework/Tools/Errors/string.cpp
         source/CortexMind/framework/Tools/broadcast.cpp
+        source/CortexMind/framework/Tools/string.cpp
         source/CortexMind/framework/Types/operator.cpp
         source/CortexMind/framework/Types/size.cpp
         source/CortexMind/framework/Types/string.cpp

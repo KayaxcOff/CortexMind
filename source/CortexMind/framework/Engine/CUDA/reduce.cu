@@ -7,6 +7,7 @@
 #include <CortexMind/framework/Engine/CUDA/scalar.cuh>
 #include <CortexMind/framework/Engine/CUDA/temp.cuh>
 #include <CortexMind/framework/Engine/KernelOps/Gen/ops.cuh>
+#include <CortexMind/framework/Engine/Kernels/unary.cuh>
 #include <CortexMind/framework/Tools/Errors/fn.cuh>
 #include <CortexMind/framework/Types/visit.hpp>
 #include <cub/cub.cuh>
@@ -56,14 +57,24 @@ void reduce::mean(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 void reduce::variance(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
     mean(x1, x3);
     visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T> {
-        auto env = cuda::std::execution::env{cuda::stream_ref{t.getStream()}};
+        t.reset();
+        T* d_mean = static_cast<T*>(t.offset(sizeof(T)));
 
+        auto copy_err = cudaMemcpyAsync(
+            d_mean,
+            x3.as<T>(),
+            sizeof(T),
+            cudaMemcpyDeviceToDevice,
+            t.getStream()
+        );
+        CXM_CUDA_EXIT_IF(copy_err, cudaGetErrorString(copy_err));
+        auto env = cuda::std::execution::env{cuda::stream_ref{t.getStream()}};
         auto err = cub::DeviceReduce::TransformReduce(
             x1.as<T>(),
             x3.as<T>(),
             x1.size(),
             ops::Add{},
-            DiffSquareOp<T>{x3.as<T>()},
+            DiffSquareOp<T>{d_mean},
             T{0},
             env
         );
@@ -71,6 +82,13 @@ void reduce::variance(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
         CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
     });
     Scalar::div(x3, static_cast<float>(x1.size()));
+}
+
+void reduce::stdv(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    variance(x1, x3);
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        kernels::Unary<T, ops::Sqrt><<<1, 1, 0, t.getStream()>>>(x3.as<T>(), x3.as<T>(), x3.size());
+    });
 }
 
 void reduce::norm1(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
@@ -104,6 +122,7 @@ void reduce::norm2(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
                 x1.as<T>(), x3.as<T>(), x1.size(), ops::Add{}, ops::Square{}, T{0}, env
             );
             CXM_CUDA_EXIT_IF(cuda_err, cudaGetErrorString(cuda_err));
+            kernels::Unary<T, ops::Sqrt><<<1, 1, 0, t.getStream()>>>(x3.as<T>(), x3.as<T>(), x3.size());
             return;
         }
 
