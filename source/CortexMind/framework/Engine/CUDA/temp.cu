@@ -11,8 +11,8 @@
 using namespace cortex::_fw::nv;
 
 namespace {
-    std::size_t kAlignment = 256;
-    std::size_t kCapacity = 10 * 1024 * 1024;
+    constexpr std::size_t kAlignment = 256;
+    constexpr std::size_t kCapacity = 10 * 1024 * 1024;
 } //unnamed namespace
 
 temp::temp() : m_value(nullptr), m_offset(0) {
@@ -30,7 +30,10 @@ temp::~temp() {
 std::byte *temp::offset(const std::size_t bytes) {
     const std::size_t alignOffset = tlx::alignUp(this->m_offset, kAlignment);
 
-    CXM_EXIT_IF(alignOffset + bytes > kCapacity, "Temp memory exhausted!");
+    CXM_EXIT_IF(
+        alignOffset > kCapacity || bytes > kCapacity - alignOffset,
+        "Temp memory exhausted!"
+    );
 
     std::byte* output = this->m_value + alignOffset;
 

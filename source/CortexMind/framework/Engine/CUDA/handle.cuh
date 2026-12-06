@@ -5,12 +5,14 @@
 #ifndef CORTEXMIND_FRAMEWORK_ENGINE_CUDA_HANDLE_CUH
 #define CORTEXMIND_FRAMEWORK_ENGINE_CUDA_HANDLE_CUH
 
+#include <CortexMind/framework/Engine/CUDA/stream.cuh>
 #include <cublas_v2.h>
 
 namespace cortex::_fw::nv {
     class handle {
     public:
         handle();
+        handle(const cudaStream_t& s);
         handle(const handle&) = delete;
         handle(handle&& other) noexcept;
         ~handle();

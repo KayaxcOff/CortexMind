@@ -3,6 +3,7 @@
 //
 
 #include "CortexMind/framework/Engine/CUDA/reduce.cuh"
+#include <CortexMind/framework/Engine/CUDA/handle.cuh>
 #include <CortexMind/framework/Engine/CUDA/scalar.cuh>
 #include <CortexMind/framework/Engine/CUDA/temp.cuh>
 #include <CortexMind/framework/Engine/KernelOps/Gen/ops.cuh>
@@ -15,6 +16,20 @@ using namespace cortex::_fw::nv;
 
 namespace {
     temp t;
+    handle h(t.getStream());
+
+    constexpr int kIncx = 1;
+
+    template <typename T>
+    struct DiffSquareOp {
+        const T* d_mean;
+
+        __device__ __forceinline__
+        T operator()(const T& x) const {
+            T diff = x - (*this->d_mean);
+            return diff * diff;
+        }
+    };
 } //unnamed namespace
 
 void reduce::sum(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
@@ -48,12 +63,51 @@ void reduce::variance(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
             x3.as<T>(),
             x1.size(),
             ops::Add{},
-            ops::Square{},
+            DiffSquareOp<T>{x3.as<T>()},
             T{0},
             env
         );
 
         CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
+    });
+    Scalar::div(x3, static_cast<float>(x1.size()));
+}
+
+void reduce::norm1(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        cublasStatus_t err = CUBLAS_STATUS_SUCCESS;
+
+        if constexpr (std::is_same_v<T, float>) {
+            err = cublasSasum_v2(h, static_cast<int>(x1.size()), x1.as<float>(), kIncx, x3.as<float>());
+        } else {
+            auto env = cuda::std::execution::env{cuda::stream_ref{t.getStream()}};
+            auto cuda_err = cub::DeviceReduce::TransformReduce(
+                x1.as<T>(), x3.as<T>(), x1.size(), ops::Add{}, ops::Abs{}, T{0}, env
+            );
+            CXM_CUDA_EXIT_IF(cuda_err, cudaGetErrorString(cuda_err));
+            return;
+        }
+
+        CXM_CUBLAS_EXIT_IF(err, "norm1 has failed");
+    });
+}
+
+void reduce::norm2(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        cublasStatus_t err = CUBLAS_STATUS_SUCCESS;
+
+        if constexpr (std::is_same_v<T, float>) {
+            err = cublasSnrm2_v2(h, static_cast<int>(x1.size()), x1.as<float>(), kIncx, x3.as<float>());
+        } else {
+            auto env = cuda::std::execution::env{cuda::stream_ref{t.getStream()}};
+            auto cuda_err = cub::DeviceReduce::TransformReduce(
+                x1.as<T>(), x3.as<T>(), x1.size(), ops::Add{}, ops::Square{}, T{0}, env
+            );
+            CXM_CUDA_EXIT_IF(cuda_err, cudaGetErrorString(cuda_err));
+            return;
+        }
+
+        CXM_CUBLAS_EXIT_IF(err, "norm2 has failed");
     });
 }
 
