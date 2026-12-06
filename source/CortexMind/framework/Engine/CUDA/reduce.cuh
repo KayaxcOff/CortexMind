@@ -10,6 +10,7 @@
 namespace cortex::_fw::nv {
     struct reduce {
         static void sum(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void sum(const TensorAttribute& x1, TensorAttribute& x3, std::size_t inner, std::size_t dim, std::size_t outer) noexcept;
         static void mean(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
         static void variance(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
         static void stdv(const TensorAttribute& x1, TensorAttribute& x3) noexcept;

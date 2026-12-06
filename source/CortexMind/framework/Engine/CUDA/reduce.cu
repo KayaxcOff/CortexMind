@@ -3,12 +3,15 @@
 //
 
 #include "CortexMind/framework/Engine/CUDA/reduce.cuh"
+#include <CortexMind/framework/Engine/CUDA/grid.cuh>
 #include <CortexMind/framework/Engine/CUDA/handle.cuh>
 #include <CortexMind/framework/Engine/CUDA/scalar.cuh>
 #include <CortexMind/framework/Engine/CUDA/temp.cuh>
 #include <CortexMind/framework/Engine/KernelOps/Gen/ops.cuh>
+#include <CortexMind/framework/Engine/Kernels/reduce.cuh>
 #include <CortexMind/framework/Engine/Kernels/unary.cuh>
 #include <CortexMind/framework/Tools/Errors/fn.cuh>
+#include <CortexMind/framework/Types/size.hpp>
 #include <CortexMind/framework/Types/visit.hpp>
 #include <cub/cub.cuh>
 #include <cuda/stream>
@@ -46,6 +49,14 @@ void reduce::sum(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
         err = cub::DeviceReduce::Sum(t.offset(bytes), bytes, x1.as<T>(), x3.as<T>(), x1.size(), t.getStream());
 
         CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
+    });
+}
+
+void reduce::sum(const TensorAttribute &x1, TensorAttribute &x3, const std::size_t inner, const std::size_t dim, const std::size_t outer) noexcept {
+    visit_dtype(x1.dtype(), [&]<tlx::ttype_like T>{
+        int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
+
+        kernels::Sum<T><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), inner, dim, outer);
     });
 }
 
