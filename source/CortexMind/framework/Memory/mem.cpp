@@ -94,11 +94,11 @@ void TrackedMem::reset() noexcept {
     this->m_size = 0;
 }
 
-size_t TrackedMem::capacity() const noexcept {
+std::size_t TrackedMem::capacity() const noexcept {
     return this->m_capacity;
 }
 
-size_t TrackedMem::size() const noexcept {
+std::size_t TrackedMem::size() const noexcept {
     return this->m_size;
 }
 
