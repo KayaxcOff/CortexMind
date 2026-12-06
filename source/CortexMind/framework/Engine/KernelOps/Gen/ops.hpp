@@ -5,6 +5,7 @@
 #ifndef CORTEXMIND_FRAMEWORK_ENGINE_KERNELS_OPS_GEN_OPS_HPP
 #define CORTEXMIND_FRAMEWORK_ENGINE_KERNELS_OPS_GEN_OPS_HPP
 
+#include <CortexMind/framework/Engine/AVX2/cmp.hpp>
 #include <CortexMind/framework/Engine/AVX2/functions.hpp>
 #include <CortexMind/framework/Engine/KernelOps/Virtual/base.hpp>
 #include <tlx/math.hpp>
@@ -179,6 +180,60 @@ namespace cortex::_fw::ops {
         }
         float operator()(const float x1) const {
             return tlx::sign(x1);
+        }
+    };
+
+    struct Gt : OpBase {
+        avx2::vec8i operator()(const avx2::vec8f& x1, const avx2::vec8f& x2) const {
+            return avx2::cmp::gt(x1, x2);
+        }
+        int operator()(const float x1, const float x2) const {
+            return x1 > x2 ? 1 : 0;
+        }
+    };
+
+    struct Lt : OpBase {
+        avx2::vec8i operator()(const avx2::vec8f& x1, const avx2::vec8f& x2) const {
+            return avx2::cmp::lt(x1, x2);
+        }
+        int operator()(const float x1, const float x2) const {
+            return x1 > x2 ? 0 : 1;
+        }
+    };
+
+    struct Ge : OpBase {
+        avx2::vec8i operator()(const avx2::vec8f& x1, const avx2::vec8f& x2) const {
+            return avx2::cmp::gt(x1, x2);
+        }
+        int operator()(const float x1, const float x2) const {
+            return x1 >= x2 ? 1 : 0;
+        }
+    };
+
+    struct Le : OpBase {
+        avx2::vec8i operator()(const avx2::vec8f& x1, const avx2::vec8f& x2) const {
+            return avx2::cmp::le(x1, x2);
+        }
+        int operator()(const float x1, const float x2) const {
+            return x1 >= x2 ? 0 : 1;
+        }
+    };
+
+    struct Eq : OpBase {
+        avx2::vec8i operator()(const avx2::vec8f& x1, const avx2::vec8f& x2) const {
+            return avx2::cmp::eq(x1, x2);
+        }
+        int operator()(const float x1, const float x2) const {
+            return x1 == x2 ? 1 : 0;
+        }
+    };
+
+    struct Neq : OpBase {
+        avx2::vec8i operator()(const avx2::vec8f& x1, const avx2::vec8f& x2) const {
+            return avx2::cmp::neq(x1, x2);
+        }
+        int operator()(const float x1, const float x2) const {
+            return x1 != x2 ? 1 : 0;
         }
     };
 } //namespace cortex::_fw::ops

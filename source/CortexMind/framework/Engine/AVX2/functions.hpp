@@ -180,6 +180,10 @@ namespace cortex::_fw::avx2 {
         _mm_storeu_si128(reinterpret_cast<vec4i*>(raw), h);
     }
 
+    inline void storeu(std::int32_t* dst, const vec8i& src) {
+        _mm256_storeu_si256(reinterpret_cast<vec8i*>(dst), src);
+    }
+
     /**
      * @brief Loads strided elements into a vector.
      *

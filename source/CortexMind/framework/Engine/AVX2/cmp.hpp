@@ -20,8 +20,8 @@ namespace cortex::_fw::avx2 {
          * @return A mask vector containing the comparison results.
          */
         [[nodiscard]]
-        static cxm_finline vec8f gt(const vec8f x1, const vec8f x2) {
-            return _mm256_cmp_ps(x1, x2, _CMP_GT_OQ);
+        static cxm_finline vec8i gt(const vec8f x1, const vec8f x2) {
+            return _mm256_castps_si256(_mm256_cmp_ps(x1, x2, _CMP_GT_OQ));
         }
 
         /**
@@ -31,8 +31,8 @@ namespace cortex::_fw::avx2 {
          * @return A mask vector containing the comparison results.
          */
         [[nodiscard]]
-        static cxm_finline vec8f lt(const vec8f x1, const vec8f x2) {
-            return _mm256_cmp_ps(x1, x2, _CMP_LT_OQ);
+        static cxm_finline vec8i lt(const vec8f x1, const vec8f x2) {
+            return _mm256_castps_si256(_mm256_cmp_ps(x1, x2, _CMP_LT_OQ));
         }
 
         /**
@@ -42,8 +42,8 @@ namespace cortex::_fw::avx2 {
          * @return A mask vector containing the comparison results.
          */
         [[nodiscard]]
-        static cxm_finline vec8f eq(const vec8f x1, const vec8f x2) {
-            return _mm256_cmp_ps(x1, x2, _CMP_EQ_OQ);
+        static cxm_finline vec8i eq(const vec8f x1, const vec8f x2) {
+            return _mm256_castps_si256(_mm256_cmp_ps(x1, x2, _CMP_EQ_OQ));
         }
 
         /**
@@ -53,8 +53,8 @@ namespace cortex::_fw::avx2 {
          * @return A mask vector containing the comparison results.
          */
         [[nodiscard]]
-        static cxm_finline vec8f ge(const vec8f x1, const vec8f x2) {
-            return _mm256_cmp_ps(x1, x2, _CMP_GE_OQ);
+        static cxm_finline vec8i ge(const vec8f x1, const vec8f x2) {
+            return _mm256_castps_si256(_mm256_cmp_ps(x1, x2, _CMP_GE_OQ));
         }
 
         /**
@@ -64,8 +64,8 @@ namespace cortex::_fw::avx2 {
          * @return A mask vector containing the comparison results.
          */
         [[nodiscard]]
-        static cxm_finline vec8f le(const vec8f x1, const vec8f x2) {
-            return _mm256_cmp_ps(x1, x2, _CMP_LE_OQ);
+        static cxm_finline vec8i le(const vec8f x1, const vec8f x2) {
+            return _mm256_castps_si256(_mm256_cmp_ps(x1, x2, _CMP_LE_OQ));
         }
 
         /**
@@ -75,8 +75,8 @@ namespace cortex::_fw::avx2 {
          * @return A mask vector containing the comparison results.
          */
         [[nodiscard]]
-        static cxm_finline vec8f neq(const vec8f x1, const vec8f x2) {
-            return _mm256_cmp_ps(x1, x2, _CMP_NEQ_OQ);
+        static cxm_finline vec8i neq(const vec8f x1, const vec8f x2) {
+            return _mm256_castps_si256(_mm256_cmp_ps(x1, x2, _CMP_NEQ_OQ));
         }
 
         /**
