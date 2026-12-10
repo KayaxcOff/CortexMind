@@ -57,77 +57,77 @@ namespace cortex {
         void unrequire() noexcept;
 
         [[nodiscard]]
-        Tensor sum() const noexcept;
+        Tensor sum() const;
         [[nodiscard]]
-        Tensor sum(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const noexcept;
+        Tensor sum(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const;
         [[nodiscard]]
-        Tensor mean() const noexcept;
+        Tensor mean() const;
         [[nodiscard]]
-        Tensor mean(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const noexcept;
+        Tensor mean(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const;
         [[nodiscard]]
-        Tensor var() const noexcept;
+        Tensor var() const;
         [[nodiscard]]
-        Tensor var(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const noexcept;
+        Tensor var(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const;
         [[nodiscard]]
-        Tensor stdv() const noexcept;
+        Tensor stdv() const;
         [[nodiscard]]
-        Tensor stdv(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const noexcept;
+        Tensor stdv(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const;
         [[nodiscard]]
-        Tensor norm1() const noexcept;
+        Tensor norm1() const;
         [[nodiscard]]
-        Tensor norm2(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const noexcept;
+        Tensor norm2(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const;
         [[nodiscard]]
-        Tensor max() const noexcept;
+        Tensor max() const;
         [[nodiscard]]
-        Tensor max(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const noexcept;
+        Tensor max(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const;
         [[nodiscard]]
-        Tensor min() const noexcept;
+        Tensor min() const;
         [[nodiscard]]
-        Tensor min(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const noexcept;
+        Tensor min(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const;
         [[nodiscard]]
-        Tensor argmax() const noexcept;
+        Tensor argmax() const;
         [[nodiscard]]
-        Tensor argmax(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const noexcept;
+        Tensor argmax(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const;
         [[nodiscard]]
-        Tensor argmin() const noexcept;
+        Tensor argmin() const;
         [[nodiscard]]
-        Tensor argmin(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const noexcept;
+        Tensor argmin(std::initializer_list<std::int64_t> dims, bool keep_dim = false) const;
 
         [[nodiscard]]
-        Tensor matmul(const Tensor& other) const noexcept;
+        Tensor matmul(const Tensor& other) const;
         [[nodiscard]]
-        Tensor transpose() const noexcept;
+        Tensor transpose() const;
         [[nodiscard]]
-        Tensor reshape(tlx::vec<std::int64_t, MAX_DIMS> _shape) const noexcept;
+        Tensor reshape(tlx::vec<std::int64_t, MAX_DIMS> _shape) const;
 
         [[nodiscard]]
-        Tensor log() const noexcept;
+        Tensor log() const;
         [[nodiscard]]
-        Tensor exp() const noexcept;
+        Tensor exp() const;
         [[nodiscard]]
-        Tensor erf() const noexcept;
+        Tensor erf() const;
         [[nodiscard]]
-        Tensor sin() const noexcept;
+        Tensor sin() const;
         [[nodiscard]]
-        Tensor cos() const noexcept;
+        Tensor cos() const;
         [[nodiscard]]
-        Tensor square() const noexcept;
+        Tensor square() const;
         [[nodiscard]]
-        Tensor sqrt() const noexcept;
+        Tensor sqrt() const;
         [[nodiscard]]
-        Tensor rsqrt() const noexcept;
+        Tensor rsqrt() const;
         [[nodiscard]]
-        Tensor pow(float value) const noexcept;
+        Tensor pow(float value) const;
         [[nodiscard]]
-        Tensor pow(const Tensor& other) const noexcept;
+        Tensor pow(const Tensor& other) const;
         [[nodiscard]]
-        Tensor neg() const noexcept;
+        Tensor neg() const;
         [[nodiscard]]
-        Tensor rcp() const noexcept;
+        Tensor rcp() const;
         [[nodiscard]]
-        Tensor sign() const noexcept;
+        Tensor sign() const;
         [[nodiscard]]
-        Tensor abs() const noexcept;
+        Tensor abs() const;
 
         [[nodiscard]]
         Tensor& to(_fw::DeviceType dev) const noexcept;
@@ -139,27 +139,27 @@ namespace cortex {
         [[nodiscard]]
         _fw::TensorAttribute attr() const noexcept;
         [[nodiscard]]
-        _fw::meta::GradientPack pack() const;
+        _fw::meta::GradientPack pack() const noexcept;
 
         Tensor operator+(const Tensor& other) const;
         Tensor operator-(const Tensor& other) const;
         Tensor operator*(const Tensor& other) const;
         Tensor operator/(const Tensor& other) const;
 
-        Tensor& operator+=(const Tensor& other);
-        Tensor& operator-=(const Tensor& other);
-        Tensor& operator*=(const Tensor& other);
-        Tensor& operator/=(const Tensor& other);
+        Tensor& operator+=(const Tensor& other) noexcept;
+        Tensor& operator-=(const Tensor& other) noexcept;
+        Tensor& operator*=(const Tensor& other) noexcept;
+        Tensor& operator/=(const Tensor& other) noexcept;
 
         Tensor operator+(float value) const;
         Tensor operator-(float value) const;
         Tensor operator*(float value) const;
         Tensor operator/(float value) const;
 
-        Tensor& operator+=(float value);
-        Tensor& operator-=(float value);
-        Tensor& operator*=(float value);
-        Tensor& operator/=(float value);
+        Tensor& operator+=(float value) noexcept;
+        Tensor& operator-=(float value) noexcept;
+        Tensor& operator*=(float value) noexcept;
+        Tensor& operator/=(float value) noexcept;
 
         Tensor operator==(const Tensor& other) const;
         Tensor operator!=(const Tensor& other) const;
