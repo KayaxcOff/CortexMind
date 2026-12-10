@@ -42,8 +42,9 @@ if(CXM_IS_CUDA_AVAILABLE)
     target_sources(CortexMind PRIVATE
             source/CortexMind/framework/Engine/CUDA/element_wise.cu
             source/CortexMind/framework/Engine/CUDA/grid.cu
-            source/CortexMind/framework/Engine/CUDA/reduce.cu
             source/CortexMind/framework/Engine/CUDA/handle.cu
+            source/CortexMind/framework/Engine/CUDA/matrix.cu
+            source/CortexMind/framework/Engine/CUDA/reduce.cu
             source/CortexMind/framework/Engine/CUDA/operator.cu
             source/CortexMind/framework/Engine/CUDA/scalar.cu
             source/CortexMind/framework/Engine/CUDA/stream.cu
