@@ -589,6 +589,96 @@ namespace cortex::_fw::ops {
             return this->value;
         }
     };
+
+    struct Gt : OpBase {
+        CXM_DEVICE
+        int operator()(const float x, const float y) const noexcept {
+            return x > y ? 1 : 0;
+        }
+        CXM_DEVICE
+        int operator()(const tlx::bfloat16 x, const tlx::bfloat16 y) const noexcept {
+            return x > y ? 1 : 0;
+        }
+        CXM_DEVICE
+        int operator()(const tlx::half x, const tlx::half y) const noexcept {
+            return x > y ? 1 : 0;
+        }
+    };
+
+    struct Lt : OpBase {
+        CXM_DEVICE
+        int operator()(const float x, const float y) const noexcept {
+            return x < y ? 1 : 0;
+        }
+        CXM_DEVICE
+        int operator()(const tlx::bfloat16 x, const tlx::bfloat16 y) const noexcept {
+            return x < y ? 1 : 0;
+        }
+        CXM_DEVICE
+        int operator()(const tlx::half x, const tlx::half y) const noexcept {
+            return x < y ? 1 : 0;
+        }
+    };
+
+    struct Ge : OpBase {
+        CXM_DEVICE
+        int operator()(const float x, const float y) const noexcept {
+            return x >= y ? 1 : 0;
+        }
+        CXM_DEVICE
+        int operator()(const tlx::bfloat16 x, const tlx::bfloat16 y) const noexcept {
+            return x >= y ? 1 : 0;
+        }
+        CXM_DEVICE
+        int operator()(const tlx::half x, const tlx::half y) const noexcept {
+            return x >= y ? 1 : 0;
+        }
+    };
+
+    struct Le : OpBase {
+        CXM_DEVICE
+        int operator()(const float x, const float y) const noexcept {
+            return x <= y ? 1 : 0;
+        }
+        CXM_DEVICE
+        int operator()(const tlx::bfloat16 x, const tlx::bfloat16 y) const noexcept {
+            return x <= y ? 1 : 0;
+        }
+        CXM_DEVICE
+        int operator()(const tlx::half x, const tlx::half y) const noexcept {
+            return x <= y ? 1 : 0;
+        }
+    };
+
+    struct Eq : OpBase {
+        CXM_DEVICE
+        int operator()(const float x, const float y) const noexcept {
+            return x == y ? 1 : 0;
+        }
+        CXM_DEVICE
+        int operator()(const tlx::bfloat16 x, const tlx::bfloat16 y) const noexcept {
+            return x == y ? 1 : 0;
+        }
+        CXM_DEVICE
+        int operator()(const tlx::half x, const tlx::half y) const noexcept {
+            return x == y ? 1 : 0;
+        }
+    };
+
+    struct Neq : OpBase {
+        CXM_DEVICE
+        int operator()(const float x, const float y) const noexcept {
+            return x != y ? 1 : 0;
+        }
+        CXM_DEVICE
+        int operator()(const tlx::bfloat16 x, const tlx::bfloat16 y) const noexcept {
+            return x != y ? 1 : 0;
+        }
+        CXM_DEVICE
+        int operator()(const tlx::half x, const tlx::half y) const noexcept {
+            return x != y ? 1 : 0;
+        }
+    };
 } //namespace cortex::_fw::ops
 
 #endif //CORTEXMIND_FRAMEWORK_ENGINE_KERNEL_OPS_GEN_OPS_CUH

@@ -1,11 +1,7 @@
 enable_testing()
 
-set(CXM_TEST_SOURCES
-        ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp
-)
-
 add_executable(CortexMindTest
-        ${CXM_TEST_SOURCES}
+        ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp
 )
 
 target_compile_features(CortexMindTest PRIVATE cxx_std_20)
