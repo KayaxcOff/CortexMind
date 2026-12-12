@@ -5,7 +5,7 @@
 #ifndef CORTEXMIND_FRAMEWORK_SHAPE_SHAPE_HPP
 #define CORTEXMIND_FRAMEWORK_SHAPE_SHAPE_HPP
 
-#include <CortexMind/framework/Tools/macros.hpp>
+#include <CortexMind/detail/defines.hpp>
 #include <tlx/vector.hpp>
 #include <span>
 

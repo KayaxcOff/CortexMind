@@ -5,8 +5,8 @@
 #ifndef CORTEXMIND_FRAMEWORK_ENGINE_AVX2_MASK_COMPILETIME_HPP
 #define CORTEXMIND_FRAMEWORK_ENGINE_AVX2_MASK_COMPILETIME_HPP
 
+#include <CortexMind/detail/defines.hpp>
 #include <CortexMind/framework/Engine/AVX2/partial.hpp>
-#include <CortexMind/framework/Tools/macros.hpp>
 #include <CortexMind/framework/Tools/mask.hpp>
 
 namespace cortex::_fw::avx2 {
@@ -27,7 +27,8 @@ namespace cortex::_fw::avx2 {
          * @return A vector containing the loaded values.
          */
         [[nodiscard]]
-        static cxm_finline vec8f load(const float* src) {
+        CXM_FINLINE
+        static vec8f load(const float* src) {
             return _mm256_maskload_ps(src, CXM_MASK8(n));
         }
 
@@ -37,7 +38,8 @@ namespace cortex::_fw::avx2 {
          * @return A vector containing the converted values.
          */
         [[nodiscard]]
-        static cxm_finline vec8f load(const tlx::bfloat16* src) {
+        CXM_FINLINE
+        static vec8f load(const tlx::bfloat16* src) {
             return partial::load(src, n);
         }
 
@@ -47,7 +49,8 @@ namespace cortex::_fw::avx2 {
          * @return A vector containing the converted values.
          */
         [[nodiscard]]
-        static cxm_finline vec8f load(const tlx::half* src) {
+        CXM_FINLINE
+        static vec8f load(const tlx::half* src) {
             return partial::load(src, n);
         }
 
@@ -56,7 +59,8 @@ namespace cortex::_fw::avx2 {
          * @param dst Pointer to the destination buffer.
          * @param src Source vector.
          */
-        static cxm_finline void store(float* dst, const vec8f src) {
+        CXM_FINLINE
+        static void store(float* dst, const vec8f src) {
             _mm256_maskstore_ps(dst, CXM_MASK8(n), src);
         }
 
@@ -65,7 +69,8 @@ namespace cortex::_fw::avx2 {
          * @param dst Pointer to the destination buffer.
          * @param src Source vector.
          */
-        static cxm_finline void store(tlx::bfloat16* src, const vec8f dst) {
+        CXM_FINLINE
+        static void store(tlx::bfloat16* src, const vec8f dst) {
             partial::store(src, dst, n);
         }
 
@@ -74,7 +79,8 @@ namespace cortex::_fw::avx2 {
          * @param dst Pointer to the destination buffer.
          * @param src Source vector.
          */
-        static cxm_finline void store(tlx::half* dst, const vec8f src) {
+        CXM_FINLINE
+        static void store(tlx::half* dst, const vec8f src) {
             partial::store(dst, src, n);
         }
     };

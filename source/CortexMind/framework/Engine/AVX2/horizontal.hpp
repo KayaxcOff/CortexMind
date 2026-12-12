@@ -5,9 +5,9 @@
 #ifndef CORTEXMIND_FRAMEWORK_ENGINE_AVX2_HORIZONTAL_HPP
 #define CORTEXMIND_FRAMEWORK_ENGINE_AVX2_HORIZONTAL_HPP
 
+#include <CortexMind/detail/defines.hpp>
 #include <CortexMind/framework/Engine/AVX2/cmp.hpp>
 #include <CortexMind/framework/Engine/AVX2/types.hpp>
-#include <CortexMind/framework/Tools/macros.hpp>
 #include <bit>
 #include <cstdint>
 #include <cmath>
@@ -23,7 +23,8 @@ namespace cortex::_fw::avx2 {
          * @return The sum of all elements.
          */
         [[nodiscard]]
-        static cxm_finline float sum(const vec8f& x) {
+        CXM_FINLINE
+        static float sum(const vec8f& x) {
             const vec4f r0 = _mm256_extractf128_ps(x, 1);
             const vec4f r1 = _mm256_castps256_ps128(x);
             vec4f sum = _mm_add_ps(r0, r1);
@@ -38,7 +39,8 @@ namespace cortex::_fw::avx2 {
          * @return The average of all elements.
          */
         [[nodiscard]]
-        static cxm_finline float mean(const vec8f& x) {
+        CXM_FINLINE
+        static float mean(const vec8f& x) {
             return sum(x) / 8.f;
         }
 
@@ -48,7 +50,8 @@ namespace cortex::_fw::avx2 {
          * @return The maximum element.
          */
         [[nodiscard]]
-        static cxm_finline float max(const vec8f Xx) {
+        CXM_FINLINE
+        static float max(const vec8f Xx) {
             const vec4f r0 = _mm256_extractf128_ps(Xx, 1);
             const vec4f r1 = _mm256_castps256_ps128(Xx);
             vec4f max = _mm_max_ps(r0, r1);
@@ -63,7 +66,8 @@ namespace cortex::_fw::avx2 {
          * @return The minimum element.
          */
         [[nodiscard]]
-        static cxm_finline float min(const vec8f Xx) {
+        CXM_FINLINE
+        static float min(const vec8f Xx) {
             const vec4f r0 = _mm256_extractf128_ps(Xx, 1);
             const vec4f r1 = _mm256_castps256_ps128(Xx);
             vec4f min = _mm_min_ps(r1, r0);
@@ -78,7 +82,8 @@ namespace cortex::_fw::avx2 {
          * @return The L1 norm.
          */
         [[nodiscard]]
-        static cxm_finline float norm1(const vec8f Xx) {
+        CXM_FINLINE
+        static float norm1(const vec8f Xx) {
             const vec8f abs = _mm256_andnot_ps(_mm256_set1_ps(-0.0f), Xx);
             return sum(abs);
         }
@@ -89,7 +94,8 @@ namespace cortex::_fw::avx2 {
          * @return The L2 norm.
          */
         [[nodiscard]]
-        static cxm_finline float norm2(const vec8f Xx) {
+        CXM_FINLINE
+        static float norm2(const vec8f Xx) {
             return std::sqrt(sum(_mm256_mul_ps(Xx, Xx)));
         }
 
@@ -99,7 +105,8 @@ namespace cortex::_fw::avx2 {
          * @return The index of the first maximum element, ranging from 0 to 7.
          */
         [[nodiscard]]
-        static cxm_finline std::int32_t argmax(const vec8f Xx) {
+        CXM_FINLINE
+        static std::int32_t argmax(const vec8f Xx) {
             const float m = max(Xx);
             const vec8f eqmask = _mm256_castsi256_ps(cmp::eq(Xx, _mm256_set1_ps(m)));
             const std::int32_t bits = cmp::mask(eqmask);
@@ -112,7 +119,8 @@ namespace cortex::_fw::avx2 {
          * @return The index of the first minimum element, ranging from 0 to 7.
          */
         [[nodiscard]]
-        static cxm_finline std::int32_t argmin(const vec8f Xx) {
+        CXM_FINLINE
+        static std::int32_t argmin(const vec8f Xx) {
             const float m = min(Xx);
             const vec8f eqmask = _mm256_castsi256_ps(cmp::eq(Xx, _mm256_set1_ps(m)));
             const std::int32_t bits = cmp::mask(eqmask);

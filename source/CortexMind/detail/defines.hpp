@@ -12,4 +12,8 @@
     #define CXM_GLOBAL __global__
 #endif //#if CXM_IS_CUDA_AVAILABLE
 
+#define CXM_FINLINE __forceinline__
+
+#define MAX_DIMS 5
+
 #endif //CORTEXMIND_DETAIL_DEFINES_HPP

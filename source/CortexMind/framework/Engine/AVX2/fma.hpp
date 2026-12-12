@@ -5,8 +5,8 @@
 #ifndef CORTEXMIND_FRAMEWORK_ENGINE_AVX2_FMA_HPP
 #define CORTEXMIND_FRAMEWORK_ENGINE_AVX2_FMA_HPP
 
+#include <CortexMind/detail/defines.hpp>
 #include <CortexMind/framework/Engine/AVX2/types.hpp>
-#include <CortexMind/framework/Tools/macros.hpp>
 
 namespace cortex::_fw::avx2 {
     /**
@@ -21,7 +21,8 @@ namespace cortex::_fw::avx2 {
          * @return The resulting vector.
          */
         [[nodiscard]]
-        static cxm_finline vec8f add(const vec8f& x1, const vec8f& x2, const vec8f& x3) {
+        CXM_FINLINE
+        static vec8f add(const vec8f& x1, const vec8f& x2, const vec8f& x3) {
             return _mm256_fmadd_ps(x1, x2, x3);
         }
 
@@ -33,7 +34,8 @@ namespace cortex::_fw::avx2 {
          * @return The resulting vector.
          */
         [[nodiscard]]
-        static cxm_finline vec8f sub(const vec8f& x1, const vec8f& x2, const vec8f& x3) {
+        CXM_FINLINE
+        static vec8f sub(const vec8f& x1, const vec8f& x2, const vec8f& x3) {
             return _mm256_fmsub_ps(x1, x2, x3);
         }
 
@@ -45,7 +47,8 @@ namespace cortex::_fw::avx2 {
          * @return The resulting vector.
          */
         [[nodiscard]]
-        static cxm_finline vec8f nadd(const vec8f& x1, const vec8f& x2, const vec8f& x3) {
+        CXM_FINLINE
+        static vec8f nadd(const vec8f& x1, const vec8f& x2, const vec8f& x3) {
             return _mm256_fnmadd_ps(x1, x2, x3);
         }
 
@@ -57,7 +60,8 @@ namespace cortex::_fw::avx2 {
          * @return The resulting vector.
          */
         [[nodiscard]]
-        static cxm_finline vec8f nsub(const vec8f& x1, const vec8f& x2, const vec8f& x3) {
+        CXM_FINLINE
+        static vec8f nsub(const vec8f& x1, const vec8f& x2, const vec8f& x3) {
             return _mm256_fnmsub_ps(x1, x2, x3);
         }
     };

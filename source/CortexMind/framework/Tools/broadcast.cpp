@@ -33,13 +33,13 @@ tlx::vec<std::int64_t, MAX_DIMS> cortex::_fw::expand_strides(const tlx::vec<std:
 }
 
 std::uint32_t cortex::_fw::reduce_axes(const tlx::vec<std::int64_t, 5> &x1, tlx::vec<std::int64_t, 5> &x3) noexcept {
-    std::uint32_t axes = 0;
+    std::uint32_t output = 0;
     const std::size_t r = x3.size(), lead = r - x1.size();
     for (std::size_t o = 0; o < r; ++o) {
         const std::int64_t in_dim = o < lead ? 1 : x1[o - lead];
         if (in_dim == 1 && x3[o] != 1) {
-            axes |= 1u << o;
+            output |= 1u << o;
         }
     }
-    return axes;
+    return output;
 }
