@@ -5,13 +5,14 @@
 #ifndef CORTEXMIND_FRAMEWORK_TOOLS_MASK_HPP
 #define CORTEXMIND_FRAMEWORK_TOOLS_MASK_HPP
 
+#include <CortexMind/detail/defines.hpp>
 #include <CortexMind/framework/Engine/AVX2/types.hpp>
-#include <CortexMind/framework/Tools/macros.hpp>
 #include <cstdint>
 
 namespace cortex::_fw {
     [[nodiscard]]
-    cxm_finline avx2::vec8i mask8(const std::size_t n) {
+    CXM_FINLINE
+    avx2::vec8i mask8(const std::size_t n) {
         alignas(32) static constexpr std::int32_t mask_table[9][8] = {
             {0,  0, 0, 0, 0, 0, 0, 0},
             {-1, 0, 0, 0, 0, 0, 0, 0},

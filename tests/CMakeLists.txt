@@ -1,7 +1,7 @@
-add_executable(CXM_TEST
-    main.cpp
-)
+cmake_minimum_required(VERSION 3.25)
 
-target_link_libraries(CXM_TEST PRIVATE
-        CortexMind
-)
+project(CortexMindTest LANGUAGES CXX)
+
+include(cmake/dependencies.cmake)
+include(cmake/target.cmake)
+include(cmake/compile_flags.cmake)

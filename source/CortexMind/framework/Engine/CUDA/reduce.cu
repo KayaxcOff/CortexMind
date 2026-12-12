@@ -107,7 +107,9 @@ namespace {
 
 void reduce::sum(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
     visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
-        kernels::Reduce<T, ops::Sum>(x1.as<T>(), x3.as<T>(), x1.size());
+        int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
+
+        kernels::Reduce<T, ops::Sum><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), x1.size());
     });
 }
 
