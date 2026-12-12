@@ -551,6 +551,44 @@ namespace cortex::_fw::ops {
             return fx > 0.f ? 1.f : (fx < 0.f ? -1.f : 0.f);
         }
     };
+
+    struct Sum : OpBase {
+        using acc = float;
+
+        acc value = 0.f;
+
+        CXM_DEVICE
+        void operator()(const float4 x) noexcept {
+            this->value += (x.x + x.y + x.z + x.w);
+        }
+        CXM_DEVICE
+        void operator()(const __nv_bfloat162& x) noexcept {
+            this->value += static_cast<float>(x.x + x.y);
+        }
+        CXM_DEVICE
+        void operator()(const __nv_half2& x) noexcept {
+            this->value += static_cast<float>(x.x + x.y);
+        }
+
+        CXM_DEVICE
+        void operator()(const float x) noexcept {
+            this->value += x;
+        }
+        CXM_DEVICE
+        void operator()(const tlx::bfloat16 x) noexcept {
+            this->value += static_cast<float>(x);
+        }
+        CXM_DEVICE
+        void operator()(const tlx::half x) noexcept {
+            this->value += static_cast<float>(x);
+        }
+
+        [[nodiscard]]
+        CXM_DEVICE
+        acc get() const noexcept {
+            return this->value;
+        }
+    };
 } //namespace cortex::_fw::ops
 
 #endif //CORTEXMIND_FRAMEWORK_ENGINE_KERNEL_OPS_GEN_OPS_CUH

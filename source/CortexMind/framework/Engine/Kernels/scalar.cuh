@@ -5,9 +5,9 @@
 #ifndef CORTEXMIND_FRAMEWORK_ENGINE_KERNELS_SCALAR_CUH
 #define CORTEXMIND_FRAMEWORK_ENGINE_KERNELS_SCALAR_CUH
 
+#include <CortexMind/detail/defines.hpp>
 #include <CortexMind/framework/Engine/CUDA/loops.cuh>
 #include <CortexMind/framework/Engine/KernelOps/Virtual/base.cuh>
-#include <CortexMind/framework/Tools/macros.hpp>
 #include <tlx/concepts.hpp>
 
 namespace cortex::_fw::kernels {

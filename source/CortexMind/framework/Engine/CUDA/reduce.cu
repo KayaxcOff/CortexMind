@@ -5,7 +5,6 @@
 #include "CortexMind/framework/Engine/CUDA/reduce.cuh"
 #include <CortexMind/detail/defines.hpp>
 #include <CortexMind/framework/Engine/CUDA/grid.cuh>
-#include <CortexMind/framework/Engine/CUDA/handle.cuh>
 #include <CortexMind/framework/Engine/CUDA/scalar.cuh>
 #include <CortexMind/framework/Engine/CUDA/temp.cuh>
 #include <CortexMind/framework/Engine/KernelOps/Gen/ops.cuh>
@@ -104,22 +103,11 @@ using namespace cortex::_fw::nv;
 
 namespace {
     temp t;
-    handle h(t.getStream());
 } //unnamed namespace
 
 void reduce::sum(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
     visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
-        std::size_t bytes = 0;
-
-        auto err = cub::DeviceReduce::Sum(nullptr, bytes, x1.as<T>(), x3.as<T>(), x1.size(), t.getStream());
-
-        CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
-
-        t.reset();
-
-        err = cub::DeviceReduce::Sum(reinterpret_cast<void *>(t.offset(bytes)), bytes, x1.as<T>(), x3.as<T>(), x1.size(), t.getStream());
-
-        CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
+        kernels::Reduce<T, ops::Sum>(x1.as<T>(), x3.as<T>(), x1.size());
     });
 }
 

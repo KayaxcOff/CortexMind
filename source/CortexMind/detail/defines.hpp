@@ -10,6 +10,7 @@
     #define CXM_HOST_DEVICE_FN __host__ __device__
     #define CXM_DEVICE __device__
     #define CXM_GLOBAL __global__
+    #define CXM_SHARED __shared__
 #endif //#if CXM_IS_CUDA_AVAILABLE
 
 #define CXM_FINLINE __forceinline__
