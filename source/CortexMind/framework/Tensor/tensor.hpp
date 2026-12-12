@@ -52,7 +52,7 @@ namespace cortex {
         void backward() noexcept;
         void backward(const Tensor& _grad) noexcept;
         void fill(float value) noexcept;
-        void rand(float seed);
+        void rand(float seed = 1.f) noexcept;
         void require() noexcept;
         void unrequire() noexcept;
 
