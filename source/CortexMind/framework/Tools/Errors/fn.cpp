@@ -9,7 +9,7 @@
 
 using namespace cortex::_fw::errors;
 
-void cortex::_fw::errors::error_fn(const bool cond, const char* msg, const LogLevel level, const std::source_location &sloc) {
+void cortex::_fw::errors::error_fn(const bool cond, const std::string& msg, const LogLevel level, const std::source_location &sloc) {
     if (cond) {
         WLog(level) << "[" << asString(level) << "] : " << msg << "\n" <<
         "[" << sloc.file_name() << "] | " << sloc.line() << std::endl;

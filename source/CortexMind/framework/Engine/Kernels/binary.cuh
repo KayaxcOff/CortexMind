@@ -52,7 +52,7 @@ namespace cortex::_fw::kernels {
         OpType op;
         nv::reinterpret r;
 
-        const Vec* x1v = r(x1);
+        Vec* x1v = r(x1);
         const Vec* x2v = r(x2);
 
         CXM_VEC_FOR(i, vector_count) {

@@ -7,9 +7,10 @@
 
 #include <CortexMind/framework/Tools/Errors/level.hpp>
 #include <source_location>
+#include <string>
 
 namespace cortex::_fw::errors {
-    void error_fn(bool cond, const char* msg, LogLevel level, const std::source_location& sloc = std::source_location::current());
+    void error_fn(bool cond, const std::string& msg, LogLevel level, const std::source_location& sloc = std::source_location::current());
 } //namespace cortex::_fw::errors
 
 #define CXM_EXIT_IF(cond, msg) \

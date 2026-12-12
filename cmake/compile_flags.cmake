@@ -7,6 +7,14 @@ if(CXM_IS_CUDA_AVAILABLE)
             --extended-lambda           # Enables the use of C++ lambda functions within CUDA kernels.
             --expt-relaxed-constexpr    # Allows constexpr host functions to be called from CUDA device code.
             >)
+
+    # Enable the conforming MSVC preprocessor for CUDA host compilation.
+    if(MSVC)
+        target_compile_options(CortexMind PRIVATE
+                $<$<COMPILE_LANGUAGE:CUDA>:
+                -Xcompiler=/Zc:preprocessor
+                >)
+    endif()
     # for debug mode
     target_compile_options(CortexMind PRIVATE
             $<$<AND:$<COMPILE_LANGUAGE:CUDA>,$<CONFIG:Debug>>:

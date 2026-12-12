@@ -7,3 +7,5 @@ include(cmake/cuda.cmake)
 include(cmake/dependencies.cmake)
 include(cmake/targets.cmake)
 include(cmake/compile_flags.cmake)
+
+add_subdirectory(tests)

@@ -60,19 +60,21 @@ target_include_directories(CortexMind PUBLIC
         ${CMAKE_SOURCE_DIR}/source    # source files
 )
 
-target_link_libraries(CortexMind PRIVATE
-        nlohmann_json::nlohmann_json
-        TLX::TLX
+target_link_libraries(CortexMind
+        PRIVATE
+            nlohmann_json::nlohmann_json
+        PUBLIC
+            TLX::TLX
 )
 
 target_include_directories(CortexMind PRIVATE ${stb_SOURCE_DIR})
 
 if(CXM_IS_CUDA_AVAILABLE)
-    target_include_directories(CortexMind PRIVATE
+    target_include_directories(CortexMind PUBLIC
             ${CUDAToolkit_INCLUDE_DIRS}
     )
 
-    target_link_libraries(CortexMind PRIVATE
+    target_link_libraries(CortexMind PUBLIC
             CUDA::cudart
             CUDA::cublas
             CUDA::curand

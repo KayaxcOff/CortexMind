@@ -101,7 +101,7 @@ namespace cortex::_fw::avx2 {
         [[nodiscard]]
         static cxm_finline std::int32_t argmax(const vec8f Xx) {
             const float m = max(Xx);
-            const vec8f eqmask = cmp::eq(Xx, _mm256_set1_ps(m));
+            const vec8f eqmask = _mm256_castsi256_ps(cmp::eq(Xx, _mm256_set1_ps(m)));
             const std::int32_t bits = cmp::mask(eqmask);
             return std::countr_zero(static_cast<std::uint32_t>(bits));
         }
@@ -114,7 +114,7 @@ namespace cortex::_fw::avx2 {
         [[nodiscard]]
         static cxm_finline std::int32_t argmin(const vec8f Xx) {
             const float m = min(Xx);
-            const vec8f eqmask = cmp::eq(Xx, _mm256_set1_ps(m));
+            const vec8f eqmask = _mm256_castsi256_ps(cmp::eq(Xx, _mm256_set1_ps(m)));
             const std::int32_t bits = cmp::mask(eqmask);
             return std::countr_zero(static_cast<std::uint32_t>(bits));
         }

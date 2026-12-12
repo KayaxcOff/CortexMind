@@ -532,8 +532,8 @@ namespace cortex::_fw::avx2 {
         const vec8f one = set1(1.0f);
         const vec8f minus_one = set1(-1.0f);
 
-        const vec8f positive = cmp::gt(x, zero());
-        const vec8f negative = cmp::lt(x, zero());
+        const vec8f positive = _mm256_castsi256_ps(cmp::gt(x, zero()));
+        const vec8f negative = _mm256_castsi256_ps(cmp::lt(x, zero()));
 
         return blendv(
             blendv(zero(), minus_one, negative),
@@ -570,7 +570,7 @@ namespace cortex::_fw::avx2 {
      */
     [[nodiscard]]
     inline vec8f leaky_relu(const vec8f& x1, const float alpha = 0.01f) {
-        const vec8f mask = cmp::gt(x1, zero());
+        const vec8f mask = _mm256_castsi256_ps(cmp::gt(x1, zero()));
         const auto alp = set1(alpha);
         const vec8f neg_b = mul(alp, x1);
         return blendv(neg_b, x1, mask);
@@ -682,7 +682,7 @@ namespace cortex::_fw::avx2 {
      */
     [[nodiscard]]
     inline vec8f elu(const vec8f Xx, const float alpha = 1.0f) {
-        const vec8f mask = cmp::gt(Xx, zero());
+        const vec8f mask = _mm256_castsi256_ps(cmp::gt(Xx, zero()));
         const vec8f neg_branch = mul(set1(alpha), sub(exp(Xx), set1(1.0f)));
         return blendv(neg_branch, Xx, mask);
     }

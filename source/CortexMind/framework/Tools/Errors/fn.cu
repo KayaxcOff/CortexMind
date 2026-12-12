@@ -10,7 +10,7 @@
 
 using namespace cortex::_fw::errors;
 
-void cortex::_fw::errors::error_fn_cuda(const cudaError_t err, const char *msg, const std::source_location &sloc) {
+void cortex::_fw::errors::error_fn_cuda(const cudaError_t err, const std::string& msg, const std::source_location &sloc) {
     if (err != cudaSuccess) {
         Terminal t;
         t.Init();
@@ -21,7 +21,7 @@ void cortex::_fw::errors::error_fn_cuda(const cudaError_t err, const char *msg, 
     }
 }
 
-void cortex::_fw::errors::error_fn_cuBLAS(const cublasStatus_t err, const char *msg, const std::source_location &sloc) {
+void cortex::_fw::errors::error_fn_cuBLAS(const cublasStatus_t err, const std::string& msg, const std::source_location &sloc) {
     if (err != CUBLAS_STATUS_SUCCESS) {
         Terminal t;
         t.Init();
