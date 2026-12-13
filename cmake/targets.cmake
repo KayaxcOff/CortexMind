@@ -11,6 +11,7 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Engine/AVX2/reduce.cpp
         source/CortexMind/framework/Engine/AVX2/scalar.cpp
         source/CortexMind/framework/Engine/AVX2/wise.cpp
+        source/CortexMind/framework/Engine/Dispatch/scalar.cpp
         source/CortexMind/framework/Gradient/flow.cpp
         source/CortexMind/framework/Gradient/link.cpp
         source/CortexMind/framework/Gradient/pack.cpp
@@ -41,6 +42,7 @@ add_library(CortexMind STATIC
 
 if(CXM_IS_CUDA_AVAILABLE)
     target_sources(CortexMind PRIVATE
+            source/CortexMind/framework/Engine/CUDA/broadcast.cu
             source/CortexMind/framework/Engine/CUDA/compare.cu
             source/CortexMind/framework/Engine/CUDA/element_wise.cu
             source/CortexMind/framework/Engine/CUDA/grid.cu
