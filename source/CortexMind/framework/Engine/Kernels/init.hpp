@@ -12,15 +12,15 @@
 namespace cortex::_fw::kernels {
     template<tlx::ttype_like T>
     void Init(T* __restrict x, const std::int32_t seed, const std::size_t N) {
-        tlx::philox4x32 rng(seed);
+        const tlx::WyHash64 rng(seed);
 
         std::size_t i = 0;
         for (; i + 8 <= N; i += 8) {
-            avx2::vec8f value = avx2::set1(rng.next<T>());
+            avx2::vec8f value = avx2::set1(rng(i));
             avx2::storeu(x + i, value);
         }
         for (; i < N; i++) {
-            x[i] = rng.next<T>();
+            x[i] = rng(i);
         }
     }
 } //namespace cortex::_fw::kernels
