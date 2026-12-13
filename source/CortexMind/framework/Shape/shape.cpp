@@ -35,7 +35,7 @@ TensorShape::TensorShape(tlx::vec<std::int64_t, 5> shape) : m_shape(tlx::move(sh
     this->m_offset = 0;
 }
 
-TensorShape::TensorShape(const std::span<std::int64_t> shape) : m_shape(shape.data(), shape.size()), m_stride(compute_stride(this->m_shape)) {
+TensorShape::TensorShape(const std::span<const std::int64_t> shape) : m_shape(shape.data(), shape.size()), m_stride(compute_stride(this->m_shape)) {
     this->m_offset = 0;
 }
 

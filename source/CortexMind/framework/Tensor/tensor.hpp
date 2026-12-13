@@ -22,8 +22,8 @@ namespace cortex {
     public:
         Tensor();
         explicit Tensor(const tlx::vec<std::int64_t, MAX_DIMS>& _shape, _fw::DType type = _fw::DType::kFP32, _fw::DeviceType dev = _fw::DeviceType::kHOST, bool requires_grad = false);
-        Tensor(const std::byte* _data, tlx::vec<std::int64_t, MAX_DIMS> _shape, _fw::DType type = _fw::DType::kFP32, _fw::DeviceType dev = _fw::DeviceType::kHOST, bool requires_grad = false);
-        explicit Tensor(std::span<std::int64_t> _shape, _fw::DType type = _fw::DType::kFP32, _fw::DeviceType dev = _fw::DeviceType::kHOST, bool requires_grad = false);
+        Tensor(const std::byte* _data, const tlx::vec<std::int64_t, MAX_DIMS>& _shape, _fw::DType type = _fw::DType::kFP32, _fw::DeviceType dev = _fw::DeviceType::kHOST, bool requires_grad = false);
+        explicit Tensor(std::span<const std::int64_t> _shape, _fw::DType type = _fw::DType::kFP32, _fw::DeviceType dev = _fw::DeviceType::kHOST, bool requires_grad = false);
         explicit Tensor(const _fw::meta::GradientPack& packed);
         Tensor(const Tensor& other);
         Tensor(Tensor&& other) noexcept;
@@ -35,7 +35,7 @@ namespace cortex {
         std::size_t rank() const noexcept;
 
         [[nodiscard]]
-        std::span<std::int64_t> shape() const noexcept;
+        std::span<const std::int64_t> shape() const noexcept;
 
         [[nodiscard]]
         _fw::DType dtype() const noexcept;
@@ -49,8 +49,8 @@ namespace cortex {
         [[nodiscard]]
         bool isContiguous() const noexcept;
 
-        void backward() noexcept;
-        void backward(const Tensor& _grad) noexcept;
+        void backward() const noexcept;
+        void backward(const Tensor& _grad) const noexcept;
         void fill(float value) noexcept;
         void rand(float seed = 1.f) noexcept;
         void require() noexcept;

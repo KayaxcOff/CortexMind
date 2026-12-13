@@ -3,6 +3,174 @@
 //
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
+#include <CortexMind/framework/Tools/Errors/fn.hpp>
+#include <CortexMind/framework/Types/size.hpp>
+#include <tlx/utility.hpp>
 
 using namespace cortex::_fw;
 using namespace cortex;
+
+Tensor::Tensor() {
+    this->m_require = false;
+}
+
+Tensor::Tensor(const tlx::vec<std::int64_t, 5>& _shape, const DType type, DeviceType dev, const bool requires_grad) : m_shape(_shape), m_type(type) {
+    this->m_require = requires_grad;
+
+    this->storage_ = std::make_shared<TensorStorage>(size() * sizeOf(dtype()), dev);
+
+    if (isRequired()) {
+        this->gradient_ = std::make_shared<Tensor>(shape(), dtype(), device());
+    }
+}
+
+Tensor::Tensor(const std::byte *_data, const tlx::vec<std::int64_t, 5>& _shape, const DType type, const DeviceType dev, const bool requires_grad) : m_shape(_shape), m_type(type) {
+    this->m_require = requires_grad;
+
+    this->storage_ = std::make_shared<TensorStorage>(_data, size() * sizeOf(dtype()), dev);
+
+    if (isRequired()) {
+        this->gradient_ = std::make_shared<Tensor>(shape(), dtype(), device());
+    }
+}
+
+Tensor::Tensor(const std::span<const std::int64_t> _shape, const DType type, const DeviceType dev, const bool requires_grad) : m_shape(_shape), m_type(type) {
+    this->m_require = requires_grad;
+
+    this->storage_ = std::make_shared<TensorStorage>(size() * sizeOf(dtype()), dev);
+
+    if (isRequired()) {
+        this->gradient_ = std::make_shared<Tensor>(shape(), dtype(), device());
+    }
+}
+
+Tensor::Tensor(const meta::GradientPack &packed) : storage_(packed.storage), m_shape(packed.shape), m_type(packed.type) {
+    this->m_require = packed.is_require;
+    this->flow_ = packed.flow;
+
+    if (isRequired()) {
+        this->gradient_ = packed.grad;
+    }
+}
+
+Tensor::Tensor(const Tensor &other) : storage_(other.storage_), m_shape(other.m_shape), m_type(other.m_type) {
+    this->m_require = other.m_require;
+    this->flow_ = other.flow_;
+    if (isRequired()) {
+        this->gradient_ = other.gradient_;
+    }
+}
+
+Tensor::Tensor(Tensor &&other) noexcept {
+    this->storage_ = tlx::exchange(other.storage_, nullptr);
+    this->m_shape = tlx::exchange(other.m_shape, TensorShape());
+    this->m_type = tlx::exchange(other.m_type, TensorType());
+    this->m_require = tlx::exchange(other.m_require, false);
+    this->flow_ = tlx::exchange(other.flow_, nullptr);
+
+    if (isRequired()) {
+        this->gradient_ = tlx::exchange(other.gradient_, nullptr);
+    }
+}
+
+Tensor::~Tensor() = default;
+
+std::size_t Tensor::size() const noexcept {
+    if (this->m_shape.getShape().empty()) {
+        return 0;
+    }
+
+    std::size_t output = 1;
+    for (const auto& item : this->m_shape.getShape()) {
+        output *= item;
+    }
+    return output;
+}
+
+std::size_t Tensor::rank() const noexcept {
+    return this->m_shape.getShape().size();
+}
+
+std::span<const std::int64_t> Tensor::shape() const noexcept {
+    return {this->m_shape.getShape().data(), this->m_shape.getShape().size()};
+}
+
+DType Tensor::dtype() const noexcept {
+    return this->m_type.type();
+}
+
+DeviceType Tensor::device() const noexcept {
+    return this->storage_->device();
+}
+
+bool Tensor::empty() const noexcept {
+    return size() == 0;
+}
+
+bool Tensor::isRequired() const noexcept {
+    return this->m_require;
+}
+
+bool Tensor::isContiguous() const noexcept {
+    return this->m_shape.isContiguous();
+}
+
+void Tensor::backward() const noexcept {
+    CXM_EXIT_IF(size() != 1, "Tensor's element count must be 1 for backward, call sum() function");
+    CXM_EXIT_IF(this->flow_ == nullptr, "Grad function is null, require tensor with require()");
+    CXM_EXIT_IF(this->gradient_ == nullptr, "Grad is null, require tensor with require()");
+
+    this->gradient_->fill(1.f);
+
+    this->flow_->backward(*this->gradient_);
+}
+
+void Tensor::backward(const Tensor &_grad) const noexcept {
+    if (!isRequired()) {
+        return;
+    }
+
+    if (this->flow_ != nullptr) {
+        this->flow_->backward(_grad);
+    }
+}
+
+void Tensor::fill(float value) noexcept {
+
+}
+
+void Tensor::rand(float seed) noexcept {
+
+}
+
+void Tensor::require() noexcept {
+    this->m_require = true;
+
+    if (this->gradient_ == nullptr) {
+        this->gradient_ = std::make_shared<Tensor>(shape(), dtype(), device());
+    }
+}
+
+void Tensor::unrequire() noexcept {
+    this->m_require = false;
+
+    if (this->gradient_ != nullptr) {
+        this->gradient_ = nullptr;
+    }
+}
+
+Tensor &Tensor::grad() noexcept {
+    return *this->gradient_;
+}
+
+const Tensor &Tensor::grad() const noexcept {
+    return *this->gradient_;
+}
+
+TensorAttribute Tensor::attr() const noexcept {
+    return {this->storage_->data(), this->m_shape, dtype(), device()};
+}
+
+meta::GradientPack Tensor::pack() const noexcept {
+    return {this->storage_, this->flow_, this->gradient_, this->m_shape, dtype(), isRequired()};
+}

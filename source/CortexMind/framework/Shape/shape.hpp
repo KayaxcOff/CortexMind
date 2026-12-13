@@ -17,7 +17,7 @@ namespace cortex::_fw {
     public:
         TensorShape();
         explicit TensorShape(tlx::vec<std::int64_t, 5> shape);
-        explicit TensorShape(std::span<std::int64_t> shape);
+        explicit TensorShape(std::span<const std::int64_t> shape);
         TensorShape(const TensorShape&);
         TensorShape(TensorShape&&) noexcept;
         ~TensorShape();
