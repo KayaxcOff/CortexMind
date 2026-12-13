@@ -4,91 +4,55 @@
 
 #include "CortexMind/framework/Memory/forge.cuh"
 #include <CortexMind/framework/Tools/Errors/fn.cuh>
-#include <tlx/memory.hpp>
-#include <iterator>
+#include <CortexMind/framework/Tools/Errors/fn.hpp>
+#include <cuda_runtime.h>
 
 using namespace cortex::_fw;
 
-ForgeChunk::ForgeChunk(const std::size_t bytes) : m_buffer(nullptr) {
-    this->m_capacity = bytes;
-    this->m_size = 0;
+namespace {
+    std::size_t checked_capacity(const std::size_t bytes) {
+        CXM_EXIT_IF(!BlockPool::valid_capacity(bytes), "Invalid capacity for memory pool");
+        return BlockPool::round_up(bytes);
+    }
 
-    CXM_CUDA_EXIT_IF(cudaMalloc(&this->m_buffer, bytes), "Buffer is nullptr");
+    std::byte* device_alloc(const std::size_t bytes) {
+        void* p = nullptr;
+        const auto err = cudaMalloc(&p, bytes);
+        CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
+        return static_cast<std::byte *>(p);
+    }
+} //unnamed namespace
 
-    this->m_arenas.emplace(0, Arena{0, bytes, false});
-}
+ForgeChunk::ForgeChunk(const std::size_t bytes) : m_capacity(checked_capacity(bytes)), m_buffer(device_alloc(this->m_capacity)), m_pool(this->m_capacity, reinterpret_cast<std::uintptr_t>(this->m_buffer)) {}
 
 ForgeChunk::~ForgeChunk() {
-    if (this->m_buffer != nullptr) {
-        CXM_CUDA_EXIT_IF(cudaFree(this->m_buffer), "Allocated memory couldn't  give it back");
+    const auto err = cudaFree(this->m_buffer);
+    if (err != cudaErrorCudartUnloading) {
+        CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
     }
 }
 
 std::byte *ForgeChunk::allocate(const std::size_t count, const std::size_t alignment) noexcept {
-    std::lock_guard lock(this->m_mutex);
-
-    for (auto it = this->m_arenas.begin(); it != this->m_arenas.end(); ++it) {
-        if (it->second.used) {
-            continue;
-        }
-
-        std::size_t rawOffset = it->second.offset;
-        std::size_t alignedOffset = tlx::alignUp(rawOffset, alignment);
-        const std::size_t padding = alignedOffset - rawOffset;
-
-        if (it->second.size < padding + count) {
-            continue;
-        }
-
-        const std::size_t remaining = it->second.size - padding - count;
-
-        this->m_arenas.erase(it);
-
-        if (padding > 0) {
-            this->m_arenas.emplace(rawOffset, Arena{rawOffset, padding, false});
-        }
-
-        this->m_arenas.emplace(alignedOffset, Arena{alignedOffset, count, true});
-
-        if (remaining > 0) {
-            this->m_arenas.emplace(alignedOffset + count, Arena{alignedOffset + count, remaining, false});
-        }
-
-        this->m_size += count;
-        return this->m_buffer + alignedOffset;
-    }
-    return nullptr;
+    const std::size_t off = this->m_pool.allocate(count, alignment);
+    return off == BlockPool::npos ? nullptr : this->m_buffer + off;
 }
 
 void ForgeChunk::deallocate(const std::byte *dst) noexcept {
-    if (!dst) {
+    if (dst == nullptr) {
         return;
     }
 
-    std::lock_guard lock(this->m_mutex);
-    const size_t offset = dst - this->m_buffer;
+    const auto a = reinterpret_cast<std::uintptr_t>(dst);
+    const auto b = reinterpret_cast<std::uintptr_t>(this->m_buffer);
+    CXM_EXIT_IF(a < b || a - b >= this->m_capacity, "Out of capacity");
 
-    if (offset >= this->m_capacity) {
-        //
-        return;
-    }
-
-    const auto item = this->m_arenas.find(offset);
-    if (item == this->m_arenas.end()) {
-        return;
-    }
-    item->second.used = false;
-    this->m_size -= item->second.size;
-
-    coalesce(item);
+    const auto r = this->m_pool.deallocate(a - b);
+    CXM_EXIT_IF(r == BlockPool::FreeResult::Invalid, "Invalid pointer");
+    CXM_EXIT_IF(r == BlockPool::FreeResult::Double, "Double deallocate");
 }
 
 void ForgeChunk::reset() noexcept {
-    std::lock_guard lock(this->m_mutex);
-
-    this->m_arenas.clear();
-    this->m_arenas.emplace(0, Arena{0, this->m_capacity, false});
-    this->m_size = 0;
+    this->m_pool.reset();
 }
 
 std::size_t ForgeChunk::capacity() const noexcept {
@@ -96,22 +60,19 @@ std::size_t ForgeChunk::capacity() const noexcept {
 }
 
 std::size_t ForgeChunk::size() const noexcept {
-    return this->m_size;
+    return this->m_pool.size();
 }
 
-void ForgeChunk::coalesce(std::map<std::size_t, Arena>::iterator it) {
-    if (it != this->m_arenas.begin()) {
-        auto prev = std::prev(it);
-        if (!prev->second.used) {
-            prev->second.size += it->second.size;
-            this->m_arenas.erase(it);
-            it = prev;
-        }
-    }
+std::size_t ForgeChunk::largest_free() const noexcept {
+    return this->m_pool.largest_free();
+}
 
-    auto next = std::next(it);
-    if (next != this->m_arenas.end() && !next->second.used) {
-        it->second.size += next->second.size;
-        this->m_arenas.erase(next);
-    }
+bool ForgeChunk::check_invariants() const noexcept {
+    return this->m_pool.check_invariants();
+}
+
+bool ForgeChunk::owns(const void* ptr) const noexcept {
+    const auto a = reinterpret_cast<std::uintptr_t>(ptr);
+    const auto b = reinterpret_cast<std::uintptr_t>(this->m_buffer);
+    return a >= b && a - b < this->m_capacity;
 }

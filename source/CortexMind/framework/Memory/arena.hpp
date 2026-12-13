@@ -9,7 +9,6 @@
 
 namespace cortex::_fw {
     struct Arena {
-        std::size_t offset;
         std::size_t size;
         bool used;
     };

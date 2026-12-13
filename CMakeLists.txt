@@ -3,6 +3,13 @@ project(CortexMind)
 
 set(CMAKE_CXX_STANDARD 20)
 
+if(MSVC)
+    add_compile_definitions(
+            _DISABLE_STRING_ANNOTATION
+            _DISABLE_VECTOR_ANNOTATION
+    )
+endif()
+
 include(cmake/cuda.cmake)
 include(cmake/dependencies.cmake)
 include(cmake/targets.cmake)
