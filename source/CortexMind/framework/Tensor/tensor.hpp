@@ -130,7 +130,9 @@ namespace cortex {
         Tensor abs() const;
 
         [[nodiscard]]
-        Tensor& to(_fw::DeviceType dev) const noexcept;
+        Tensor& asdevice(_fw::DeviceType item);
+        [[nodiscard]]
+        Tensor& astype(_fw::DType item);
         [[nodiscard]]
         Tensor& grad() noexcept;
         [[nodiscard]]

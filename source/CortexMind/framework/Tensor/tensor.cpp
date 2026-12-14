@@ -3,6 +3,9 @@
 //
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
+#if CXM_IS_CUDA_AVAILABLE
+    #include <CortexMind/framework/Memory/transform.cuh>
+#endif //#if CXM_IS_CUDA_AVAILABLE
 #include <CortexMind/framework/Tools/Errors/fn.hpp>
 #include <CortexMind/framework/Types/size.hpp>
 #include <tlx/utility.hpp>
@@ -145,25 +148,41 @@ void Tensor::rand(float seed) noexcept {
 
 void Tensor::require() noexcept {
     this->m_require = true;
-
-    if (this->gradient_ == nullptr) {
-        this->gradient_ = std::make_shared<Tensor>(shape(), dtype(), device());
-    }
 }
 
 void Tensor::unrequire() noexcept {
     this->m_require = false;
-
-    if (this->gradient_ != nullptr) {
-        this->gradient_ = nullptr;
-    }
 }
 
-Tensor &Tensor::grad() noexcept {
+Tensor& Tensor::asdevice(const DeviceType item) {
+    if (device() == item) {
+        return *this;
+    }
+
+    CXM_EXIT_IF(item == DeviceType::kUNK, "Device can't be unknown");
+
+    #if CXM_IS_CUDA_AVAILABLE
+        auto outStorage = std::make_shared<TensorStorage>(size() * sizeOf(dtype()), item);
+
+        if (item == DeviceType::kHOST) {
+            transform::upload(outStorage->data(), this->storage_->data(), this->storage_->size());
+        } else {
+            transform::download(outStorage->data(), this->storage_->data(), this->storage_->size());
+        }
+
+        this->storage_ = tlx::move(outStorage);
+    #else //#if CXM_IS_CUDA_AVAILABLE
+        CXM_EXIT_IF(true, "No support CUDA");
+    #endif //#if CXM_IS_CUDA_AVAILABLE #else
+
+    return *this;
+}
+
+Tensor& Tensor::grad() noexcept {
     return *this->gradient_;
 }
 
-const Tensor &Tensor::grad() const noexcept {
+const Tensor& Tensor::grad() const noexcept {
     return *this->gradient_;
 }
 
