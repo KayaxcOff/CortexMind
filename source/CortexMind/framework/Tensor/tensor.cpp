@@ -3,6 +3,7 @@
 //
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
+#include <CortexMind/framework/Gradient/operations.hpp>
 #if CXM_IS_CUDA_AVAILABLE
     #include <CortexMind/framework/Memory/transform.cuh>
 #endif //#if CXM_IS_CUDA_AVAILABLE
@@ -160,6 +161,10 @@ Tensor Tensor::transpose() const {
 
     output.m_shape = this->m_shape.transpose(kA, kB);
 
+    if (output.isRequired()) {
+        output.flow_ = std::make_shared<meta::TransposeBackward>(pack());
+    }
+
     return output;
 }
 
@@ -169,6 +174,10 @@ Tensor Tensor::reshape(const tlx::vec<std::int64_t, 5> &_shape) const {
     Tensor output(*this);
 
     output.m_shape = this->m_shape.reshape(_shape);
+
+    if (output.isRequired()) {
+        output.flow_ = std::make_shared<meta::ReshapeBackward>(pack(), _shape);
+    }
 
     return output;
 }
