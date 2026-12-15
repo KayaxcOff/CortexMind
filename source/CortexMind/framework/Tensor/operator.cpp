@@ -10,11 +10,48 @@
 using namespace cortex::_fw;
 using namespace cortex;
 
+namespace {
+    template<typename T>
+    void TensorRecursive(std::ostream& os, const T* data, const tlx::vec<std::int64_t, MAX_DIMS>& shape, const tlx::vec<std::int64_t, MAX_DIMS>& stride, const std::size_t ndim, const std::size_t dim, const std::int64_t offset) {
+        os << "[";
+
+        for (std::size_t i = 0; i < shape[ndim]; ++i) {
+            if (i > 0) {
+                os << ", ";
+            }
+
+            const auto currOffset = offset + i * stride[ndim];
+
+            if (dim + i < ndim) {
+                os << data[currOffset];
+            } else {
+                TensorRecursive(os, data, shape, stride, ndim, dim + 1, currOffset);
+            }
+        }
+        os << "]";
+    }
+} //unnamed namespace
+
 namespace cortex {
     std::ostream &operator<<(std::ostream &os, const Tensor& t) {
-        visit_dtype(t.dtype(), [&]<tlx::ttype_like T>{
+        const auto attr = t.attr();
+        visit_dtype(t.dtype(), [&]<tlx::ttype_like T> {
+            if (t.rank() == 0) {
+                os << attr.as<T>()[0];
+                return;
+            }
 
+            TensorRecursive(
+                os,
+                attr.as<T>(),
+                attr.getShape(),
+                attr.getStride(),
+                t.rank(),
+                0,
+                0
+            );
         });
+
         return os;
     }
 

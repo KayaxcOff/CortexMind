@@ -13,6 +13,9 @@ namespace cortex::_fw::errors {
     void error_fn(bool cond, const std::string& msg, LogLevel level, const std::source_location& sloc = std::source_location::current());
 } //namespace cortex::_fw::errors
 
+#define CXM_EXIT(msg) \
+    ::cortex::_fw::errors::error_fn(true, (msg), (::cortex::_fw::errors::LogLevel::kERROR))
+
 #define CXM_EXIT_IF(cond, msg) \
     ::cortex::_fw::errors::error_fn((cond), (msg), (::cortex::_fw::errors::LogLevel::kERROR))
 
