@@ -41,7 +41,7 @@ TensorStorage::TensorStorage(const std::size_t size, const DeviceType dev) : m_d
     } else {
         #if CXM_IS_CUDA_AVAILABLE
             this->m_data = forge.allocate(size);
-        #else
+        #else //#if CXM_IS_CUDA_AVAILABLE
             CXM_EXIT_IF(true, "Device can't be CUDA")
         #endif //#if CXM_IS_CUDA_AVAILABLE #else
     }
@@ -64,7 +64,7 @@ TensorStorage::TensorStorage(const std::byte *_data, const std::size_t size, con
     #else //#if CXM_IS_CUDA_AVAILABLE
         if (dev == DeviceType::kHOST) {
             this->m_data = mem.allocate(size);
-            transform::copy_h2h(this->m_data, _data, size);
+            std::memcpy(this->m_data, _data, size);
         } else {
             CXM_EXIT_IF(true, "Device can't be CUDA")
         }

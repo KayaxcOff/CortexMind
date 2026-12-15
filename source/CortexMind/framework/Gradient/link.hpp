@@ -20,10 +20,10 @@ namespace cortex::_fw::meta {
      */
     class GradientLink {
     public:
-        void operator()(std::shared_ptr<GradientFlow> grad_fn, Tensor& t) const;
-    private:
         GradientLink();
         ~GradientLink();
+
+        void operator()(std::shared_ptr<GradientFlow> grad_fn, Tensor& t) const;
     };
 } //namespace cortex::_fw::meta
 
