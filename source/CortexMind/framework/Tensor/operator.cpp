@@ -12,8 +12,8 @@ using namespace cortex;
 
 namespace cortex {
     std::ostream &operator<<(std::ostream &os, const Tensor& t) {
-        visit_dtype(t.dtype(), [&]<tlx::tmtype_like T>{
-            
+        visit_dtype(t.dtype(), [&]<tlx::ttype_like T>{
+
         });
         return os;
     }

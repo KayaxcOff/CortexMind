@@ -150,6 +150,37 @@ void Tensor::require() noexcept {
     this->m_require = true;
 }
 
+Tensor Tensor::transpose() const {
+    CXM_EXIT_IF(rank() < 2, "Tensor's dimension must be min 2");
+
+    Tensor output(*this);
+
+    const std::size_t kA = this->m_shape.getShape().size() - 2;
+    const std::size_t kB = this->m_shape.getShape().size() - 1;
+
+    output.m_shape = this->m_shape.transpose(kA, kB);
+
+    return output;
+}
+
+Tensor Tensor::reshape(const tlx::vec<std::int64_t, 5> &_shape) const {
+    CXM_EXIT_IF(rank() != _shape.size(), "Tensor's dimension with new shape and tensor's main dimension mismatch");
+
+    Tensor output(*this);
+
+    output.m_shape = this->m_shape.reshape(_shape);
+
+    return output;
+}
+
+Tensor Tensor::slice(const std::size_t dim, const std::int64_t start, const std::int64_t end) const {
+    Tensor output(*this);
+
+    output.m_shape = this->m_shape.slice(dim, start, end);
+
+    return output;
+}
+
 void Tensor::unrequire() noexcept {
     this->m_require = false;
 }

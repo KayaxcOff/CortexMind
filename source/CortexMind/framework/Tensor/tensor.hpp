@@ -98,7 +98,9 @@ namespace cortex {
         [[nodiscard]]
         Tensor transpose() const;
         [[nodiscard]]
-        Tensor reshape(tlx::vec<std::int64_t, MAX_DIMS> _shape) const;
+        Tensor reshape(const tlx::vec<std::int64_t, MAX_DIMS> &_shape) const;
+        [[nodiscard]]
+        Tensor slice(std::size_t dim, std::int64_t start, std::int64_t end) const;
 
         [[nodiscard]]
         Tensor log() const;
