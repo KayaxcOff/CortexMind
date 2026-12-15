@@ -37,7 +37,9 @@ namespace cortex::_fw {
         template<tlx::ttype_like T>
         [[nodiscard]]
         T* as() noexcept {
-            CXM_EXIT_IF(ttype_of<T> != this->m_dtype, "Tensor's type is " + asString(this->m_dtype) + " but input type is " + asString(ttype_of<T>));
+            if (ttype_of<T> != dtype()) [[unlikely]] {
+                CXM_EXIT("Tensor's type is " + asString(dtype()) + " but requested type is " + asString(ttype_of<T>));
+            }
             return reinterpret_cast<T*>(this->m_data) + this->m_shape.getOffset();
         }
         /**
@@ -52,7 +54,9 @@ namespace cortex::_fw {
         template<tlx::ttype_like T>
         [[nodiscard]]
         const T* as() const noexcept {
-            CXM_EXIT_IF(ttype_of<T> != this->m_dtype, "Tensor's type is " + asString(this->m_dtype) + " but input type is " + asString(ttype_of<T>));
+            if (ttype_of<T> != dtype()) [[unlikely]] {
+                CXM_EXIT("Tensor's type is " + asString(dtype()) + " but requested type is " + asString(ttype_of<T>));
+            }
             return reinterpret_cast<const T*>(this->m_data) + this->m_shape.getOffset();
         }
 
