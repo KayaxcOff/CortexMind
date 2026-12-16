@@ -141,40 +141,12 @@ void Tensor::backward(const Tensor &_grad) const noexcept {
     }
 }
 
-void Tensor::fill(float value) noexcept {
-
-}
-
-void Tensor::rand(float seed) noexcept {
-
-}
-
 void Tensor::require() noexcept {
     this->m_require = true;
 }
 
 void Tensor::unrequire() noexcept {
     this->m_require = false;
-}
-
-Tensor Tensor::sum() const {
-    Tensor output({1}, dtype(), device(), isRequired());
-
-    const auto attr1 = attr();
-    auto attr3 = output.attr();
-
-    switch (device()) {
-        case DeviceType::kHOST:
-            avx2::reduce::sum(attr1, attr3);
-        case DeviceType::kCUDA:
-            #if CXM_IS_CUDA_AVAILABLE
-                nv::reduce::sum(attr1, attr3);
-            #endif //#if CXM_IS_CUDA_AVAILABLE
-        case DeviceType::kUNK:
-        default:
-            CXM_EXIT("Device can't be unknown");
-    }
-    return output;
 }
 
 Tensor Tensor::transpose() const {
@@ -188,7 +160,7 @@ Tensor Tensor::transpose() const {
     output.m_shape = this->m_shape.transpose(kA, kB);
 
     if (output.isRequired()) {
-        output.flow_ = std::make_shared<meta::TransposeBackward>(pack());
+        output.flow_ = std::make_shared<meta::Transpose>(pack());
     }
 
     return output;
@@ -202,7 +174,7 @@ Tensor Tensor::reshape(const tlx::vec<std::int64_t, 5> &_shape) const {
     output.m_shape = this->m_shape.reshape(_shape);
 
     if (output.isRequired()) {
-        output.flow_ = std::make_shared<meta::ReshapeBackward>(pack(), _shape);
+        output.flow_ = std::make_shared<meta::Reshape>(pack(), _shape);
     }
 
     return output;

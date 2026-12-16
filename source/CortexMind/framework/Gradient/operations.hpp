@@ -9,18 +9,18 @@
 #include <CortexMind/framework/Gradient/flow.hpp>
 
 namespace cortex::_fw::meta {
-    struct TransposeBackward : GradientFlow {
-        explicit TransposeBackward(const GradientPack& p);
-        ~TransposeBackward() override;
+    struct Transpose : GradientFlow {
+        explicit Transpose(const GradientPack& p);
+        ~Transpose() override;
 
         void backward(const Tensor &_grad) override;
     private:
         Tensor* t;
     };
 
-    struct ReshapeBackward : GradientFlow {
-        explicit ReshapeBackward(const GradientPack& p, const tlx::vec<std::int64_t, MAX_DIMS> &shape);
-        ~ReshapeBackward() override;
+    struct Reshape : GradientFlow {
+        explicit Reshape(const GradientPack& p, const tlx::vec<std::int64_t, MAX_DIMS> &shape);
+        ~Reshape() override;
 
         void backward(const Tensor &_grad) override;
     private:
