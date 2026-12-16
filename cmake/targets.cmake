@@ -26,6 +26,7 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Storage/operator.cpp
         source/CortexMind/framework/Storage/storage.cpp
         source/CortexMind/framework/Tensor/attribute.cpp
+        source/CortexMind/framework/Tensor/item.cpp
         source/CortexMind/framework/Tensor/operator.cpp
         source/CortexMind/framework/Tensor/tensor.cpp
         source/CortexMind/framework/Tools/ConsoleLog/ansi.cpp

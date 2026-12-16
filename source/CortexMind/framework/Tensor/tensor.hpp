@@ -11,6 +11,7 @@
 #include <CortexMind/framework/Shape/shape.hpp>
 #include <CortexMind/framework/Storage/storage.hpp>
 #include <CortexMind/framework/Tensor/attribute.hpp>
+#include <CortexMind/framework/Tensor/item.hpp>
 #include <CortexMind/framework/Types/type.hpp>
 #include <initializer_list>
 #include <memory>
@@ -176,6 +177,7 @@ namespace cortex {
         Tensor& operator=(Tensor&& other) noexcept;
 
         friend class cortex::_fw::meta::GradientLink;
+        friend class cortex::_fw::TensorItem;
     private:
         std::shared_ptr<_fw::TensorStorage> storage_;
         std::shared_ptr<_fw::meta::GradientFlow> flow_;
