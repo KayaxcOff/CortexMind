@@ -16,10 +16,18 @@ namespace cortex::_fw::errors {
 #define CXM_EXIT(msg) \
     ::cortex::_fw::errors::error_fn(true, (msg), (::cortex::_fw::errors::LogLevel::kERROR))
 
-#define CXM_EXIT_IF(cond, msg) \
-    ::cortex::_fw::errors::error_fn((cond), (msg), (::cortex::_fw::errors::LogLevel::kERROR))
+#define CXM_EXIT_IF(cond, msg)                                                                           \
+    do {                                                                                                 \
+        if(cond) {                                                                                       \
+            ::cortex::_fw::errors::error_fn((cond), (msg), (::cortex::_fw::errors::LogLevel::kERROR));   \
+        }                                                                                                \
+    } while (0)
 
 #define CXM_WARN_IF(cond, msg) \
-    ::cortex::_fw::errors::error_fn((cond), (msg), (::cortex::_fw::errors::LogLevel::kWARNING)
+    do {                                                                                                 \
+        if(cond) {                                                                                       \
+            ::cortex::_fw::errors::error_fn((cond), (msg), (::cortex::_fw::errors::LogLevel::kWARNING)); \
+        }                                                                                                \
+    } while (0)
 
 #endif //CORTEXMIND_FRAMEWORK_TOOLS_ERRORS_FN_HPP
