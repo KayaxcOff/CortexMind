@@ -3,14 +3,15 @@
 //
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
-#include <CortexMind/framework/Engine/AVX2/reduce.hpp>
+#include <CortexMind/framework/Engine/AVX2/cast.hpp>
 #include <CortexMind/framework/Gradient/operations.hpp>
 #if CXM_IS_CUDA_AVAILABLE
-    #include <CortexMind/framework/Engine/CUDA/reduce.cuh>
+    #include <CortexMind/framework/Engine/CUDA/cast.cuh>
     #include <CortexMind/framework/Memory/transform.cuh>
 #endif //#if CXM_IS_CUDA_AVAILABLE
 #include <CortexMind/framework/Tools/Errors/fn.hpp>
 #include <CortexMind/framework/Types/size.hpp>
+#include <CortexMind/framework/Types/visit.hpp>
 #include <tlx/utility.hpp>
 
 using namespace cortex::_fw;
@@ -181,6 +182,10 @@ Tensor Tensor::reshape(const tlx::vec<std::int64_t, 5> &_shape) const {
 }
 
 Tensor Tensor::slice(const std::size_t dim, const std::int64_t start, const std::int64_t end) const {
+    CXM_EXIT_IF(dim >= rank(), "Dimension must be smaller than rank");
+    CXM_EXIT_IF(start < 0 || end < 0, "Start and end must be higher than zero");
+    CXM_EXIT_IF(start > end, "Start must be higher than end");
+
     Tensor output(*this);
 
     output.m_shape = this->m_shape.slice(dim, start, end);
@@ -208,6 +213,21 @@ Tensor& Tensor::asdevice(const DeviceType item) {
     #else //#if CXM_IS_CUDA_AVAILABLE
         CXM_EXIT_IF(true, "No support CUDA");
     #endif //#if CXM_IS_CUDA_AVAILABLE #else
+
+    return *this;
+}
+
+Tensor &Tensor::astype(const DType item) {
+    if (dtype() == item) {
+        return *this;
+    }
+    CXM_EXIT_IF(item == DType::kUNK, "DType can't be unknown");
+
+    auto outStorage = std::make_shared<TensorStorage>(size() * sizeOf(item), device());
+
+    // switch - case
+
+    this->storage_ = tlx::move(outStorage);
 
     return *this;
 }

@@ -8,7 +8,7 @@
 #include <tlx/float.hpp>
 
 namespace cortex::_fw::avx2 {
-    struct rein {
+    struct cast {
         void operator()(float* dst, const tlx::bfloat16* src, std::size_t size) const noexcept;
         void operator()(float* dst, const tlx::half* src, std::size_t size) const noexcept;
         void operator()(float* dst, const std::int32_t* src, std::size_t size) const noexcept;

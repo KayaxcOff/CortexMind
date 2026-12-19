@@ -47,6 +47,7 @@ add_library(CortexMind STATIC
 if(CXM_IS_CUDA_AVAILABLE)
     target_sources(CortexMind PRIVATE
             source/CortexMind/framework/Engine/CUDA/broadcast.cu
+            source/CortexMind/framework/Engine/CUDA/cast.cu
             source/CortexMind/framework/Engine/CUDA/compare.cu
             source/CortexMind/framework/Engine/CUDA/element_wise.cu
             source/CortexMind/framework/Engine/CUDA/grid.cu

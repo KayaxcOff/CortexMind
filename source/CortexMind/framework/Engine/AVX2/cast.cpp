@@ -7,7 +7,7 @@
 
 using namespace cortex::_fw::avx2;
 
-void rein::operator()(float *dst, const tlx::bfloat16 *src, const std::size_t size) const noexcept {
+void cast::operator()(float *dst, const tlx::bfloat16 *src, const std::size_t size) const noexcept {
     std::size_t i = 0;
     for (; i + 8 <= size; i += 8) {
         vec8f r0 = loadu(src + i);
@@ -18,7 +18,7 @@ void rein::operator()(float *dst, const tlx::bfloat16 *src, const std::size_t si
     }
 }
 
-void rein::operator()(float *dst, const tlx::half *src, const std::size_t size) const noexcept {
+void cast::operator()(float *dst, const tlx::half *src, const std::size_t size) const noexcept {
     std::size_t i = 0;
     for (; i + 8 <= size; i += 8) {
         vec8f r0 = loadu(src + i);
@@ -29,7 +29,7 @@ void rein::operator()(float *dst, const tlx::half *src, const std::size_t size) 
     }
 }
 
-void rein::operator()(float *dst, const std::int32_t *src, const std::size_t size) const noexcept {
+void cast::operator()(float *dst, const std::int32_t *src, const std::size_t size) const noexcept {
     std::size_t i = 0;
     for (; i + 8 <= size; i += 8) {
         vec8f r0 = loadu(src + i);
@@ -40,7 +40,7 @@ void rein::operator()(float *dst, const std::int32_t *src, const std::size_t siz
     }
 }
 
-void rein::operator()(tlx::bfloat16 *dst, const float *src, const std::size_t size) const noexcept {
+void cast::operator()(tlx::bfloat16 *dst, const float *src, const std::size_t size) const noexcept {
     std::size_t i = 0;
     for (; i + 8 <= size; i += 8) {
         vec8f r0 = loadu(src + i);
@@ -51,7 +51,7 @@ void rein::operator()(tlx::bfloat16 *dst, const float *src, const std::size_t si
     }
 }
 
-void rein::operator()(tlx::half *dst, const float *src, const std::size_t size) const noexcept {
+void cast::operator()(tlx::half *dst, const float *src, const std::size_t size) const noexcept {
     std::size_t i = 0;
     for (; i + 8 <= size; i += 8) {
         vec8f r0 = loadu(src + i);
@@ -62,7 +62,7 @@ void rein::operator()(tlx::half *dst, const float *src, const std::size_t size) 
     }
 }
 
-void rein::operator()(std::int32_t *dst, const float *src, const std::size_t size) const noexcept {
+void cast::operator()(std::int32_t *dst, const float *src, const std::size_t size) const noexcept {
     std::size_t i = 0;
     for (; i + 8 <= size; i += 8) {
         vec8f r0 = loadu(src + i);
