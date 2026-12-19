@@ -23,50 +23,66 @@ namespace {
     }
 } //unnamed namespace
 
-void cast::operator()(float *dst, const tlx::bfloat16 *src, const std::size_t size) const {
+void cast::operator()(float *dst, const tlx::bfloat16 *src, const std::size_t size) const noexcept {
     launch(dst, reinterpret_cast<const __nv_bfloat16*>(src), size);
 }
 
-void cast::operator()(float *dst, const tlx::half *src, const std::size_t size) const {
+void cast::operator()(float *dst, const tlx::half *src, const std::size_t size) const  noexcept {
     launch(dst, reinterpret_cast<const __nv_half*>(src), size);
 }
 
-void cast::operator()(float *dst, const std::int32_t *src, const std::size_t size) const {
+void cast::operator()(float *dst, const std::int32_t *src, const std::size_t size) const  noexcept {
     launch(dst, src, size);
 }
 
-void cast::operator()(tlx::bfloat16 *dst, const float *src, const std::size_t size) const {
+void cast::operator()(float *dst, const float *src, std::size_t size) const noexcept {
+
+}
+
+void cast::operator()(tlx::bfloat16 *dst, const float *src, const std::size_t size) const  noexcept {
     launch(reinterpret_cast<__nv_bfloat16*>(dst), src, size);
 }
 
-void cast::operator()(tlx::bfloat16 *dst, const tlx::half *src, const std::size_t size) const {
+void cast::operator()(tlx::bfloat16 *dst, const tlx::half *src, const std::size_t size) const noexcept {
     launch(reinterpret_cast<__nv_bfloat16*>(dst), src, size);
 }
 
-void cast::operator()(tlx::bfloat16 *dst, const std::int32_t *src, const std::size_t size) const {
+void cast::operator()(tlx::bfloat16 *dst, const std::int32_t *src, const std::size_t size) const  noexcept {
     launch(reinterpret_cast<__nv_bfloat16*>(dst), src, size);
 }
 
-void cast::operator()(tlx::half *dst, const float *src, const std::size_t size) const {
+void cast::operator()(tlx::bfloat16 *dst, const tlx::bfloat16 *src, std::size_t size) const noexcept {
+
+}
+
+void cast::operator()(tlx::half *dst, const float *src, const std::size_t size) const  noexcept {
     launch(reinterpret_cast<__half*>(dst), src, size);
 }
 
-void cast::operator()(tlx::half *dst, const tlx::bfloat16 *src, const std::size_t size) const {
+void cast::operator()(tlx::half *dst, const tlx::bfloat16 *src, const std::size_t size) const noexcept {
     launch(reinterpret_cast<__nv_half*>(dst), reinterpret_cast<const __nv_bfloat16*>(src), size);
 }
 
-void cast::operator()(tlx::half *dst, const std::int32_t *src, const std::size_t size) const {
+void cast::operator()(tlx::half *dst, const std::int32_t *src, const std::size_t size) const noexcept {
     launch(reinterpret_cast<__half*>(dst), src, size);
 }
 
-void cast::operator()(std::int32_t *dst, const float *src, const std::size_t size) const {
+void cast::operator()(tlx::half *dst, const tlx::half *src, std::size_t size) const noexcept {
+
+}
+
+void cast::operator()(std::int32_t *dst, const float *src, const std::size_t size) const noexcept {
     launch(dst, src, size);
 }
 
-void cast::operator()(std::int32_t *dst, const tlx::bfloat16 *src, const std::size_t size) const {
+void cast::operator()(std::int32_t *dst, const tlx::bfloat16 *src, const std::size_t size) const noexcept {
     launch(dst, reinterpret_cast<const __nv_bfloat16*>(src), size);
 }
 
-void cast::operator()(std::int32_t *dst, const tlx::half *src, const std::size_t size) const {
+void cast::operator()(std::int32_t *dst, const tlx::half *src, const std::size_t size) const noexcept {
     launch(dst, reinterpret_cast<const __nv_half*>(src), size);
+}
+
+void cast::operator()(std::int32_t *dst, const std::int32_t *src, std::size_t size) const {
+
 }

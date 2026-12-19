@@ -218,6 +218,7 @@ Tensor& Tensor::asdevice(const DeviceType item) {
 }
 
 Tensor &Tensor::astype(const DType item) {
+    CXM_EXIT_IF(!isContiguous(), "Tensor's contiguous dimension must be contiguous");
     if (dtype() == item) {
         return *this;
     }
@@ -225,9 +226,38 @@ Tensor &Tensor::astype(const DType item) {
 
     auto outStorage = std::make_shared<TensorStorage>(size() * sizeOf(item), device());
 
-    // switch - case
+    switch (device()) {
+        case DeviceType::kHOST: {
+            visit_dtype(dtype(), [&]<tlx::ttype_like T1>{
+                visit_dtype(item, [&]<tlx::ttype_like T2>{
+                    avx2::cast cast;
+                    cast(reinterpret_cast<T2*>(outStorage->data()), attr().as<T1>(), size());
+                });
+            });
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                visit_dtype(dtype(), [&]<tlx::ttype_like T1>{
+                    visit_dtype(item, [&]<tlx::ttype_like T2>{
+                        _fw::nv::cast cast;
+                        cast(reinterpret_cast<T2*>(outStorage->data()), attr().as<T1>(), size());
+                    });
+                });
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        case DeviceType::kUNK:
+        default:
+            CXM_EXIT_IF(true, "Device can't be unknown");
+    }
 
     this->storage_ = tlx::move(outStorage);
+    this->m_type = TensorType(item);
+
+    if (isRequired()) {
+        this->gradient_ = std::make_shared<Tensor>(this->gradient_->astype(item));
+    }
 
     return *this;
 }
