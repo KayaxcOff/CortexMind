@@ -18,14 +18,14 @@ namespace cortex::_fw::errors {
 
 #define CXM_EXIT_IF(cond, msg)                                                                           \
     do {                                                                                                 \
-        if(cond) {                                                                                       \
+        if(cond) [[unlikely]] {                                                                          \
             ::cortex::_fw::errors::error_fn((cond), (msg), (::cortex::_fw::errors::LogLevel::kERROR));   \
         }                                                                                                \
     } while (0)
 
 #define CXM_WARN_IF(cond, msg) \
     do {                                                                                                 \
-        if(cond) {                                                                                       \
+        if(cond) [[unlikely]] {                                                                          \
             ::cortex::_fw::errors::error_fn((cond), (msg), (::cortex::_fw::errors::LogLevel::kWARNING)); \
         }                                                                                                \
     } while (0)

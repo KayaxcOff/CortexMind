@@ -10,6 +10,7 @@
 #include <CortexMind/framework/Tools/Errors/fn.hpp>
 #include <CortexMind/framework/Tools/cast.hpp>
 #include <CortexMind/framework/Types/size.hpp>
+#include <CortexMind/framework/Types/visit.hpp>
 #include <tlx/utility.hpp>
 
 using namespace cortex::_fw;
@@ -191,7 +192,7 @@ Tensor Tensor::slice(const std::size_t dim, const std::int64_t start, const std:
     return output;
 }
 
-Tensor& Tensor::asdevice(const DeviceType item) {
+Tensor Tensor::asdevice(const DeviceType item) {
     if (device() == item) {
         return *this;
     }
@@ -199,20 +200,30 @@ Tensor& Tensor::asdevice(const DeviceType item) {
     CXM_EXIT_IF(item == DeviceType::kUNK, "Device can't be unknown");
 
     #if CXM_IS_CUDA_AVAILABLE
-        auto outStorage = std::make_shared<TensorStorage>(size() * sizeOf(dtype()), item);
+        Tensor output(*this);
 
-        if (item == DeviceType::kHOST) {
-            transform::upload(outStorage->data(), this->storage_->data(), this->storage_->size());
-        } else {
-            transform::download(outStorage->data(), this->storage_->data(), this->storage_->size());
+        output.storage_ = std::make_shared<TensorStorage>(this->storage_->size(), item);
+
+        const auto attr1 = attr();
+        auto attr3 = output.attr();
+
+        visit_dtype(dtype(), [&]<tlx::tmtype_like T>{
+            if (item == DeviceType::kHOST) {
+                transform::upload(attr3.as<T>(), attr1.as<T>(), size());
+            } else {
+                transform::download(attr3.as<T>(), attr1.as<T>(), size());
+            }
+        });
+
+        if (isRequired()) {
+            this->gradient_ = std::make_shared<Tensor>(this->gradient_->asdevice(item));
         }
 
-        this->storage_ = tlx::move(outStorage);
+        return output;
     #else //#if CXM_IS_CUDA_AVAILABLE
         CXM_EXIT_IF(true, "No support CUDA");
+        return *this;
     #endif //#if CXM_IS_CUDA_AVAILABLE #else
-
-    return *this;
 }
 
 Tensor Tensor::astype(const DType item) {
@@ -233,6 +244,10 @@ Tensor Tensor::astype(const DType item) {
 
     convert convert;
     convert(attr1, attr3);
+
+    if (isRequired()) {
+        this->gradient_ = std::make_shared<Tensor>(this->gradient_->astype(item));
+    }
 
     return output;
 }
