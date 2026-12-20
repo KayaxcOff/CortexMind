@@ -37,6 +37,7 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Tools/Errors/string.cpp
         source/CortexMind/framework/Tools/broadcast.cpp
         source/CortexMind/framework/Tools/cast.cpp
+        source/CortexMind/framework/Tools/set.cpp
         source/CortexMind/framework/Tools/string.cpp
         source/CortexMind/framework/Types/operator.cpp
         source/CortexMind/framework/Types/size.cpp
@@ -57,6 +58,7 @@ if(CXM_IS_CUDA_AVAILABLE)
             source/CortexMind/framework/Engine/CUDA/reduce.cu
             source/CortexMind/framework/Engine/CUDA/operator.cu
             source/CortexMind/framework/Engine/CUDA/scalar.cu
+            source/CortexMind/framework/Engine/CUDA/set.cu
             source/CortexMind/framework/Engine/CUDA/stream.cu
             source/CortexMind/framework/Engine/CUDA/temp.cu
             source/CortexMind/framework/Memory/forge.cu

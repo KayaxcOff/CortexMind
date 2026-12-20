@@ -9,6 +9,7 @@
 #endif //#if CXM_IS_CUDA_AVAILABLE
 #include <CortexMind/framework/Tools/Errors/fn.hpp>
 #include <CortexMind/framework/Tools/cast.hpp>
+#include <CortexMind/framework/Tools/set.hpp>
 #include <CortexMind/framework/Types/size.hpp>
 #include <CortexMind/framework/Types/visit.hpp>
 #include <tlx/utility.hpp>
@@ -132,13 +133,22 @@ void Tensor::backward() const noexcept {
 }
 
 void Tensor::backward(const Tensor &_grad) const noexcept {
-    if (!isRequired()) {
+    if (!isRequired()) [[unlikely]] {
         return;
     }
 
-    if (this->flow_ != nullptr) {
+    if (this->flow_ != nullptr) [[likely]] {
         this->flow_->backward(_grad);
     }
+}
+
+void Tensor::fill(const float value) const noexcept {
+    CXM_EXIT_IF(this->storage_->isEmpty(), "Tensor is empty");
+    CXM_EXIT_IF(this->storage_->isValid(), "Tensor is not allocated");
+
+    auto attr1 = attr();
+
+    TensorSet::Init(attr1, value);
 }
 
 void Tensor::require() noexcept {
