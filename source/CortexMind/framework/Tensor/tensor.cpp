@@ -3,15 +3,13 @@
 //
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
-#include <CortexMind/framework/Engine/AVX2/cast.hpp>
 #include <CortexMind/framework/Gradient/operations.hpp>
 #if CXM_IS_CUDA_AVAILABLE
-    #include <CortexMind/framework/Engine/CUDA/cast.cuh>
     #include <CortexMind/framework/Memory/transform.cuh>
 #endif //#if CXM_IS_CUDA_AVAILABLE
 #include <CortexMind/framework/Tools/Errors/fn.hpp>
+#include <CortexMind/framework/Tools/cast.hpp>
 #include <CortexMind/framework/Types/size.hpp>
-#include <CortexMind/framework/Types/visit.hpp>
 #include <tlx/utility.hpp>
 
 using namespace cortex::_fw;
@@ -217,49 +215,26 @@ Tensor& Tensor::asdevice(const DeviceType item) {
     return *this;
 }
 
-Tensor &Tensor::astype(const DType item) {
-    CXM_EXIT_IF(!isContiguous(), "Tensor's contiguous dimension must be contiguous");
-    if (dtype() == item) {
+Tensor Tensor::astype(const DType item) {
+    CXM_EXIT_IF(!isContiguous(), "Tensor must be contiguous");
+    CXM_EXIT_IF(item == DType::kUNK, "Tensor's type can't be unknown");
+
+    if (item == dtype()) {
         return *this;
     }
-    CXM_EXIT_IF(item == DType::kUNK, "DType can't be unknown");
 
-    auto outStorage = std::make_shared<TensorStorage>(size() * sizeOf(item), device());
+    Tensor output(*this);
 
-    switch (device()) {
-        case DeviceType::kHOST: {
-            visit_dtype(dtype(), [&]<tlx::ttype_like T1>{
-                visit_dtype(item, [&]<tlx::ttype_like T2>{
-                    avx2::cast cast;
-                    cast(reinterpret_cast<T2*>(outStorage->data()), attr().as<T1>(), size());
-                });
-            });
-            break;
-        }
-        case DeviceType::kCUDA: {
-            #if CXM_IS_CUDA_AVAILABLE
-                visit_dtype(dtype(), [&]<tlx::ttype_like T1>{
-                    visit_dtype(item, [&]<tlx::ttype_like T2>{
-                        _fw::nv::cast cast;
-                        cast(reinterpret_cast<T2*>(outStorage->data()), attr().as<T1>(), size());
-                    });
-                });
-            #endif //#if CXM_IS_CUDA_AVAILABLE
-            break;
-        }
-        case DeviceType::kUNK:
-        default:
-            CXM_EXIT_IF(true, "Device can't be unknown");
-    }
+    output.m_type = TensorType(item);
+    output.storage_ = std::make_shared<TensorStorage>(size() * sizeOf(item), device());
 
-    this->storage_ = tlx::move(outStorage);
-    this->m_type = TensorType(item);
+    const auto attr1 = attr();
+    auto attr3 = output.attr();
 
-    if (isRequired()) {
-        this->gradient_ = std::make_shared<Tensor>(this->gradient_->astype(item));
-    }
+    convert convert;
+    convert(attr1, attr3);
 
-    return *this;
+    return output;
 }
 
 Tensor& Tensor::grad() noexcept {
