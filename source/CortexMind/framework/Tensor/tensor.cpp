@@ -3,6 +3,10 @@
 //
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
+#include <CortexMind/framework/Engine/AVX2/reduce.hpp>
+#if CXM_IS_CUDA_AVAILABLE
+    #include <CortexMind/framework/Engine/CUDA/reduce.cuh>
+#endif //#if CXM_IS_CUDA_AVAILABLE
 #include <CortexMind/framework/Gradient/operations.hpp>
 #if CXM_IS_CUDA_AVAILABLE
     #include <CortexMind/framework/Memory/transform.cuh>
@@ -159,6 +163,22 @@ void Tensor::unrequire() noexcept {
     this->m_require = false;
 }
 
+Tensor Tensor::sum() const {
+    Tensor output({1}, dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    auto attr3 = output.attr();
+
+    if (device() == DeviceType::kHOST) {
+        avx2::reduce::sum(attr1, attr3);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            nv::reduce::sum(attr1, attr3);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
+    return output;
+}
+
 Tensor Tensor::transpose() const {
     CXM_EXIT_IF(rank() < 2, "Tensor's dimension must be min 2");
 
@@ -226,7 +246,7 @@ Tensor Tensor::asdevice(const DeviceType item) {
         });
 
         if (isRequired()) {
-            this->gradient_ = std::make_shared<Tensor>(this->gradient_->asdevice(item));
+            output.gradient_ = std::make_shared<Tensor>(this->gradient_->asdevice(item));
         }
 
         return output;
@@ -256,7 +276,7 @@ Tensor Tensor::astype(const DType item) {
     convert(attr1, attr3);
 
     if (isRequired()) {
-        this->gradient_ = std::make_shared<Tensor>(this->gradient_->astype(item));
+        output.gradient_ = std::make_shared<Tensor>(this->gradient_->astype(item));
     }
 
     return output;
