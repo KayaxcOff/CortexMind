@@ -21,6 +21,7 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Memory/mem.cpp
         source/CortexMind/framework/Memory/operator.cpp
         source/CortexMind/framework/Memory/string.cpp
+        source/CortexMind/framework/Net/layer.cpp
         source/CortexMind/framework/Shape/operator.cpp
         source/CortexMind/framework/Shape/shape.cpp
         source/CortexMind/framework/Storage/operator.cpp
