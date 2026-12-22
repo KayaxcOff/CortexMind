@@ -27,6 +27,17 @@ namespace cortex::_fw::meta {
         Tensor* t;
         tlx::vec<std::int64_t, MAX_DIMS> m_shape;
     };
+
+    struct Slice : GradientFlow {
+        explicit Slice(const GradientPack& p, std::size_t dim, std::int64_t start, std::int64_t end);
+        ~Slice() override;
+
+        void backward(const Tensor &_grad) override;
+    private:
+        Tensor* t;
+        std::int64_t m_start, m_end;
+        std::size_t m_dim;
+    };
 } //namespace cortex::_fw::meta
 
 #endif //CORTEXMIND_FRAMEWORK_GRADIENT_OPERATIONS_HPP

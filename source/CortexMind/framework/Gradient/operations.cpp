@@ -38,3 +38,23 @@ void Reshape::backward(const Tensor &_grad) {
         this->t->backward(grad_temp);
     }
 }
+
+Slice::Slice(const GradientPack &p, const std::size_t dim, const std::int64_t start, const std::int64_t end) : GradientFlow("SliceBackward") {
+    this->t = new Tensor(p);
+
+    this->m_start = start;
+    this->m_end = end;
+
+    this->m_dim = dim;
+}
+
+Slice::~Slice() {
+    delete this->t;
+}
+
+void Slice::backward(const Tensor &_grad) {
+    if (this->t->isRequired()) {
+        const Tensor grad_temp = _grad.slice(this->m_dim, this->m_start, this->m_end);
+        this->t->backward(grad_temp);
+    }
+}

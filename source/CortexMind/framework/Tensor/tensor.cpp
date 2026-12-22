@@ -3,10 +3,6 @@
 //
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
-#include <CortexMind/framework/Engine/AVX2/reduce.hpp>
-#if CXM_IS_CUDA_AVAILABLE
-    #include <CortexMind/framework/Engine/CUDA/reduce.cuh>
-#endif //#if CXM_IS_CUDA_AVAILABLE
 #include <CortexMind/framework/Gradient/operations.hpp>
 #if CXM_IS_CUDA_AVAILABLE
     #include <CortexMind/framework/Memory/transform.cuh>
@@ -163,22 +159,6 @@ void Tensor::unrequire() noexcept {
     this->m_require = false;
 }
 
-Tensor Tensor::sum() const {
-    Tensor output({1}, dtype(), device(), isRequired());
-
-    const auto attr1 = attr();
-    auto attr3 = output.attr();
-
-    if (device() == DeviceType::kHOST) {
-        avx2::reduce::sum(attr1, attr3);
-    } else {
-        #if CXM_IS_CUDA_AVAILABLE
-            nv::reduce::sum(attr1, attr3);
-        #endif //#if CXM_IS_CUDA_AVAILABLE
-    }
-    return output;
-}
-
 Tensor Tensor::transpose() const {
     CXM_EXIT_IF(rank() < 2, "Tensor's dimension must be min 2");
 
@@ -218,6 +198,10 @@ Tensor Tensor::slice(const std::size_t dim, const std::int64_t start, const std:
     Tensor output(*this);
 
     output.m_shape = this->m_shape.slice(dim, start, end);
+
+    if (output.isRequired()) {
+        output.flow_ = std::make_shared<meta::Slice>(pack(), dim, start, end);
+    }
 
     return output;
 }
