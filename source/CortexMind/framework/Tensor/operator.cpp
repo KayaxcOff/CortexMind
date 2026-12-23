@@ -81,6 +81,39 @@ Tensor Tensor::operator+(const float value) const {
     return output;
 }
 
+Tensor Tensor::operator-(const float value) const {
+    Tensor output(shape(), dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    auto attr3 = output.attr();
+
+    TensorScalar::Sub(attr1, value, attr3);
+
+    return output;
+}
+
+Tensor Tensor::operator*(const float value) const {
+    Tensor output(shape(), dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    auto attr3 = output.attr();
+
+    TensorScalar::Mul(attr1, value, attr3);
+
+    return output;
+}
+
+Tensor Tensor::operator/(const float value) const {
+    Tensor output(shape(), dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    auto attr3 = output.attr();
+
+    TensorScalar::Div(attr1, value, attr3);
+
+    return output;
+}
+
 Tensor &Tensor::operator=(const Tensor &other) {
     if (this != &other) {
         this->storage_ = other.storage_;
