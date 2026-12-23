@@ -42,15 +42,12 @@ std::size_t BlockPool::allocate(std::size_t count, std::size_t alignment) noexce
 
     std::lock_guard lock(this->m_mutex);
 
-    // En küçük yeterli blok (eşitlikte en düşük ofset). Hizalama <= kGranule ise
-    // ilk aday her zaman sığar; daha büyük hizalamada birkaç aday gezilebilir.
     for (auto f = this->m_free.lower_bound({need, 0}); f != this->m_free.end(); ++f) {
         const std::size_t size = f->first;
         const std::size_t off = f->second;
 
-        // Mutlak adrese göre hizalama (taşmasız)
         const auto addr = this->m_base + off;
-        const auto padding = static_cast<std::size_t>((alignment - (addr & (alignment - 1))) & (alignment - 1));
+        const auto padding = alignment - (addr & alignment - 1) & alignment - 1;
 
         if (padding > size || need > size - padding) {
             continue;
@@ -63,7 +60,7 @@ std::size_t BlockPool::allocate(std::size_t count, std::size_t alignment) noexce
         const auto blk = this->m_blocks.find(off);
 
         if (padding > 0) {
-            blk->second.size = padding;               // serbest kalır
+            blk->second.size = padding;
             this->m_free.emplace(padding, off);
             this->m_blocks.emplace(aligned, Block{need, true});
         } else {
@@ -94,7 +91,7 @@ BlockPool::FreeResult BlockPool::deallocate(const std::size_t offset) noexcept {
 
     it->second.used = false;
     this->m_size -= it->second.size;
-    this->release(it);
+    release(it);
     return FreeResult::Ok;
 }
 

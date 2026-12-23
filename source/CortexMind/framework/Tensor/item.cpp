@@ -6,13 +6,6 @@
 #include <CortexMind/framework/Tensor/tensor.hpp>
 #include <CortexMind/framework/Types/visit.hpp>
 
-namespace {
-    template<typename T>
-    void getFirstIdx(const T* data, float& output) {
-        output = static_cast<float>(data[0]);
-    }
-} //unnamed namespace
-
 using namespace cortex::_fw;
 using namespace cortex;
 
@@ -22,7 +15,7 @@ float TensorItem::operator()() const noexcept {
     float output;
     visit_dtype(this->m_value.dtype(), [&]<tlx::tmtype_like T>{
         if (this->m_value.device() != DeviceType::kHOST) {
-            getFirstIdx(this->m_value.as<T>(), output);
+            output = static_cast<float>(this->m_value.as<T>()[0]);
         }
     });
     return output;

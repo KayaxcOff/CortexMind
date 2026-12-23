@@ -3,6 +3,7 @@
 //
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
+#include <CortexMind/framework/Engine/Dispatch/scalar.hpp>
 #include <CortexMind/framework/Types/visit.hpp>
 #include <tlx/concepts.hpp>
 #include <tlx/utility.hpp>
@@ -68,6 +69,17 @@ namespace cortex {
         return value * t.rcp();
     }
 } //namespace cortex
+
+Tensor Tensor::operator+(const float value) const {
+    Tensor output(shape(), dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    auto attr3 = output.attr();
+
+    TensorScalar::Add(attr1, value, attr3);
+
+    return output;
+}
 
 Tensor &Tensor::operator=(const Tensor &other) {
     if (this != &other) {

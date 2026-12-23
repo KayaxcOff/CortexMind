@@ -30,6 +30,9 @@ namespace cortex::_fw {
         LayerMode mode() const noexcept;
         [[nodiscard]]
         std::string ToString() const;
+
+        LayerBase& operator=(const LayerBase&) = delete;
+        LayerBase& operator=(LayerBase&&) = delete;
     private:
         tlx::vstring m_name;
         LayerMode m_mode;
