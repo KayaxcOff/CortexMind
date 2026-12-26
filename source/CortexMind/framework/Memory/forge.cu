@@ -5,74 +5,60 @@
 #include "CortexMind/framework/Memory/forge.cuh"
 #include <CortexMind/framework/Tools/Errors/fn.cuh>
 #include <CortexMind/framework/Tools/Errors/fn.hpp>
+#include <tlx/memory.hpp>
 #include <cuda_runtime.h>
+#include <string>
+
+namespace cortex::_fw::nv {
+     struct error {
+        explicit error(const cudaError_t err) : m_value(err) {}
+
+        [[nodiscard]]
+        cudaError_t get() const noexcept {
+            return this->m_value;
+        }
+        [[nodiscard]]
+        std::string ToString() const {
+            return cudaGetErrorString(this->m_value);
+        }
+    private:
+        cudaError_t m_value;
+    };
+
+    void malloc(void** dst, const std::size_t count) noexcept {
+        const error err(cudaMalloc(dst, count));
+        CXM_CUDA_EXIT_IF(err.get(), err.ToString());
+    }
+} //cortex::_fw::nv
 
 using namespace cortex::_fw;
 
-namespace {
-    std::size_t checked_capacity(const std::size_t bytes) {
-        CXM_EXIT_IF(!BlockPool::valid_capacity(bytes), "Invalid capacity for memory pool");
-        return BlockPool::round_up(bytes);
-    }
-
-    std::byte* device_alloc(const std::size_t bytes) {
-        void* p = nullptr;
-        const auto err = cudaMalloc(&p, bytes);
-        CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
-        return static_cast<std::byte *>(p);
-    }
-} //unnamed namespace
-
-ForgeChunk::ForgeChunk(const std::size_t bytes) : m_capacity(checked_capacity(bytes)), m_buffer(device_alloc(this->m_capacity)), m_pool(this->m_capacity, reinterpret_cast<std::uintptr_t>(this->m_buffer)) {}
+ForgeChunk::ForgeChunk(const std::size_t size) : ArenaBase(size) {
+    this->m_buffer = nullptr;
+    nv::malloc(reinterpret_cast<void **>(&this->m_buffer), tlx::alignUp(size, kAlignment));
+    setAddress(reinterpret_cast<std::uintptr_t>(this->m_buffer));
+}
 
 ForgeChunk::~ForgeChunk() {
-    const auto err = cudaFree(this->m_buffer);
-    if (err != cudaErrorCudartUnloading) {
-        CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
-    }
+    const nv::error err(cudaFree(this->m_buffer));
+    CXM_CUDA_EXIT_IF(err.get(), err.ToString());
 }
 
 std::byte *ForgeChunk::allocate(const std::size_t count, const std::size_t alignment) noexcept {
-    const std::size_t off = this->m_pool.allocate(count, alignment);
-    return off == BlockPool::npos ? nullptr : this->m_buffer + off;
+    const std::size_t off = reserve(count, alignment);
+    CXM_EXIT_IF(off == kSizeMax, "Arena returned std::size_t max");
+    return this->m_buffer + off;
 }
 
-void ForgeChunk::deallocate(const std::byte *dst) noexcept {
-    if (dst == nullptr) {
+void ForgeChunk::deallocate(std::byte *src) noexcept {
+    if (src == nullptr) {
         return;
     }
 
-    const auto a = reinterpret_cast<std::uintptr_t>(dst);
+    const auto a = reinterpret_cast<std::uintptr_t>(src);
     const auto b = reinterpret_cast<std::uintptr_t>(this->m_buffer);
-    CXM_EXIT_IF(a < b || a - b >= this->m_capacity, "Out of capacity");
 
-    const auto r = this->m_pool.deallocate(a - b);
-    CXM_EXIT_IF(r == BlockPool::FreeResult::Invalid, "Invalid pointer");
-    CXM_EXIT_IF(r == BlockPool::FreeResult::Double, "Double deallocate");
-}
+    CXM_EXIT_IF(a < b || a - b >= capacity(), "Out of capacity");
 
-void ForgeChunk::reset() noexcept {
-    this->m_pool.reset();
-}
-
-std::size_t ForgeChunk::capacity() const noexcept {
-    return this->m_capacity;
-}
-
-std::size_t ForgeChunk::size() const noexcept {
-    return this->m_pool.size();
-}
-
-std::size_t ForgeChunk::largest_free() const noexcept {
-    return this->m_pool.largest_free();
-}
-
-bool ForgeChunk::check_invariants() const noexcept {
-    return this->m_pool.check_invariants();
-}
-
-bool ForgeChunk::owns(const void* ptr) const noexcept {
-    const auto a = reinterpret_cast<std::uintptr_t>(ptr);
-    const auto b = reinterpret_cast<std::uintptr_t>(this->m_buffer);
-    return a >= b && a - b < this->m_capacity;
+    free(a - b);
 }

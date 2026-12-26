@@ -8,9 +8,11 @@
 #include <cstddef>
 
 namespace cortex::_fw {
-    struct Arena {
+    struct Block {
         std::size_t size;
         bool used;
+
+        Block(std::size_t size, bool used);
     };
 } //namespace cortex::_fw
 

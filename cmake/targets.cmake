@@ -17,7 +17,8 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Gradient/link.cpp
         source/CortexMind/framework/Gradient/operations.cpp
         source/CortexMind/framework/Gradient/pack.cpp
-        source/CortexMind/framework/Memory/block.cpp
+        source/CortexMind/framework/Memory/arena.cpp
+        source/CortexMind/framework/Memory/base.cpp
         source/CortexMind/framework/Memory/device.cpp
         source/CortexMind/framework/Memory/mem.cpp
         source/CortexMind/framework/Memory/operator.cpp
