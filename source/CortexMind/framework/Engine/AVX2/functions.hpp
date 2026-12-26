@@ -112,8 +112,8 @@ namespace cortex::_fw::avx2 {
      * @return A vector containing the converted values.
      */
     [[nodiscard]]
-    inline __m256 loadu(const std::int32_t* src){
-        const __m256i v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(src));
+    inline vec8f loadu(const std::int32_t* src){
+        const vec8i v = _mm256_loadu_si256(reinterpret_cast<const vec8i*>(src));
         return _mm256_cvtepi32_ps(v);
     }
 
@@ -185,7 +185,7 @@ namespace cortex::_fw::avx2 {
     }
 
     inline void storeu(std::int32_t* dst, const vec8f& src) {
-        const vec8i data = _mm256_castps_si256(src);
+        const vec8i data = _mm256_cvttps_epi32(src);
         _mm256_storeu_si256(reinterpret_cast<vec8i*>(dst), data);
     }
 
