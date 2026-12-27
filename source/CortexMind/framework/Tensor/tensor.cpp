@@ -159,15 +159,17 @@ void Tensor::require() noexcept {
 void Tensor::unrequire() noexcept {
     this->m_require = false;
 }
-
+#include <iostream>
 Tensor Tensor::sum() const {
-    Tensor output(shape(), dtype(), device(), isRequired());
-
+    Tensor output({1}, dtype(), device(), isRequired());
+    output.fill(0.f);
+    std::cout << "Before Sum: " << output << std::endl;
     const auto attr1 = attr();
     auto attr3 = output.attr();
 
     TensorReduce::Sum(attr1, attr3);
-
+    std::cout << "After Sum: " << output << std::endl;
+    std::cout << "Read from attribute: " << output.attr().as<tlx::bfloat16>()[0] << std::endl;
     if (output.isRequired()) {
         output.flow_ = std::make_shared<meta::Sum>(pack());
     }
@@ -239,9 +241,9 @@ Tensor Tensor::asdevice(const DeviceType item) {
 
         visit_dtype(dtype(), [&]<tlx::tmtype_like T>{
             if (item == DeviceType::kHOST) {
-                transform::upload(attr3.as<T>(), attr1.as<T>(), size());
-            } else {
                 transform::download(attr3.as<T>(), attr1.as<T>(), size());
+            } else {
+                transform::upload(attr3.as<T>(), attr1.as<T>(), size());
             }
         });
 

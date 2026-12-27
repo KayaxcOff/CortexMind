@@ -18,7 +18,11 @@ namespace {
 
         for (std::size_t i = 0; i < shape[dim]; ++i) {
             if (i > 0) {
-                os << ", ";
+                os << ",";
+            }
+
+            if (dim == 0 && i > 0) {
+                os << "\n ";
             }
 
             const auto currOffset = offset + i * stride[dim];
