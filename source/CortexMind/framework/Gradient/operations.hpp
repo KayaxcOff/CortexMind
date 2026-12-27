@@ -38,6 +38,15 @@ namespace cortex::_fw::meta {
         std::int64_t m_start, m_end;
         std::size_t m_dim;
     };
+
+    struct Sum : GradientFlow {
+        explicit Sum(const GradientPack& p);
+        ~Sum() override;
+
+        void backward(const Tensor &_grad) override;
+    private:
+        Tensor* t;
+    };
 } //namespace cortex::_fw::meta
 
 #endif //CORTEXMIND_FRAMEWORK_GRADIENT_OPERATIONS_HPP

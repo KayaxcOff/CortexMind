@@ -3,6 +3,7 @@
 //
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
+#include <CortexMind/framework/Engine/Dispatch/reduce.hpp>
 #include <CortexMind/framework/Gradient/operations.hpp>
 #if CXM_IS_CUDA_AVAILABLE
     #include <CortexMind/framework/Memory/transform.cuh>
@@ -157,6 +158,21 @@ void Tensor::require() noexcept {
 
 void Tensor::unrequire() noexcept {
     this->m_require = false;
+}
+
+Tensor Tensor::sum() const {
+    Tensor output(shape(), dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    auto attr3 = output.attr();
+
+    TensorReduce::Sum(attr1, attr3);
+
+    if (output.isRequired()) {
+        output.flow_ = std::make_shared<meta::Sum>(pack());
+    }
+
+    return output;
 }
 
 Tensor Tensor::transpose() const {
