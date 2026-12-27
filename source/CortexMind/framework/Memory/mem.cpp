@@ -20,7 +20,7 @@ TrackedMem::~TrackedMem() {
 
 std::byte *TrackedMem::allocate(const std::size_t count, const std::size_t alignment) noexcept {
     const std::size_t off = reserve(count, alignment);
-    CXM_EXIT_IF(off == kSizeMax, "Arena returned std::size_t max");
+    CXM_EXIT_IF(off == kSizeMax, "Out of memory");
     return this->m_buffer + off;
 }
 

@@ -21,6 +21,13 @@ namespace cortex::_fw::kernels {
     template<>
     CXM_DEVICE
     CXM_FINLINE
+    __nv_bfloat16 convert<__nv_bfloat16, tlx::half>(const tlx::half value) {
+        return __float2bfloat16_rn(static_cast<float>(value));
+    }
+
+    template<>
+    CXM_DEVICE
+    CXM_FINLINE
     __half convert<__half, float>(const float value) {
         return __float2half_rn(value);
     }

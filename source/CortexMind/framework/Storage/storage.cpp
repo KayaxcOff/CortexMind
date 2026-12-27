@@ -17,7 +17,8 @@
 using namespace cortex::_fw;
 
 namespace {
-    constexpr size_t kMemorySize = 2ULL * 1024 * 1024 * 1024;
+    constexpr std::size_t kMemorySize = 2ULL * 1024 * 1024 * 1024;
+    constexpr std::size_t kAlignment = 32;
 
     inline TrackedMem mem(kMemorySize);
     #if CXM_IS_CUDA_AVAILABLE
@@ -37,10 +38,10 @@ TensorStorage::TensorStorage(const std::size_t size, const DeviceType dev) : m_d
     this->m_size = size;
 
     if (dev == DeviceType::kHOST) {
-        this->m_data = mem.allocate(size);
+        this->m_data = mem.allocate(size, kAlignment);
     } else {
         #if CXM_IS_CUDA_AVAILABLE
-            this->m_data = forge.allocate(size);
+            this->m_data = forge.allocate(size, kAlignment);
         #else //#if CXM_IS_CUDA_AVAILABLE
             CXM_EXIT_IF(true, "Device can't be CUDA")
         #endif //#if CXM_IS_CUDA_AVAILABLE #else
@@ -55,10 +56,10 @@ TensorStorage::TensorStorage(const std::byte *_data, const std::size_t size, con
 
     #if CXM_IS_CUDA_AVAILABLE
         if (dev == DeviceType::kHOST) {
-            this->m_data = mem.allocate(size);
+            this->m_data = mem.allocate(size, kAlignment);
             transform::copy_h2h(this->m_data, _data, size);
         } else {
-            this->m_data = forge.allocate(size);
+            this->m_data = forge.allocate(size, kAlignment);
             transform::copy_d2d(this->m_data, _data, size);
         }
     #else //#if CXM_IS_CUDA_AVAILABLE

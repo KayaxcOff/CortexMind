@@ -7,6 +7,7 @@ if(MSVC)
     add_compile_definitions(
             _DISABLE_STRING_ANNOTATION
             _DISABLE_VECTOR_ANNOTATION
+            _DISABLE_OPTIONAL_ANNOTATION
     )
 endif()
 

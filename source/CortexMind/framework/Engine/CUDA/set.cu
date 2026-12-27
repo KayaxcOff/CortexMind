@@ -40,7 +40,7 @@ namespace {
     }
 
     template <typename T>
-    __global__ void set_kernel(T* __restrict__ dst, const float value, const std::size_t N) noexcept {
+    __global__ void set_kernel(T* __restrict__ dst, const float value, const std::size_t N) {
         const std::size_t tid = static_cast<std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
 
         const std::size_t stride = static_cast<std::size_t>(blockDim.x) * gridDim.x;

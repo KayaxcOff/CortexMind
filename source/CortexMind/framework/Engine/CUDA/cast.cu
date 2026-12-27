@@ -83,6 +83,6 @@ void cast::operator()(std::int32_t *dst, const tlx::half *src, const std::size_t
     launch(dst, reinterpret_cast<const __nv_half*>(src), size);
 }
 
-void cast::operator()(std::int32_t *dst, const std::int32_t *src, std::size_t size) const {
+void cast::operator()(std::int32_t *dst, const std::int32_t *src, std::size_t size) const noexcept {
 
 }
