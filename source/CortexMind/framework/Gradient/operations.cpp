@@ -72,7 +72,7 @@ void Sum::backward(const Tensor &_grad) {
         Tensor grad_temp(this->t->shape(), this->t->dtype(), this->t->device());
         grad_temp.fill(0);
 
-        grad_temp += _grad;
+        //grad_temp += _grad;
 
         this->t->backward(grad_temp);
     }

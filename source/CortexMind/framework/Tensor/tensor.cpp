@@ -145,7 +145,7 @@ void Tensor::backward(const Tensor &_grad) const noexcept {
 
 void Tensor::fill(const float value) const noexcept {
     CXM_EXIT_IF(this->storage_->isEmpty(), "Tensor is empty");
-    CXM_EXIT_IF(this->storage_->isValid(), "Tensor is not allocated");
+    CXM_EXIT_IF(!this->storage_->isValid(), "Tensor is not allocated");
 
     auto attr1 = attr();
 

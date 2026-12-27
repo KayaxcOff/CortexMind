@@ -3,12 +3,21 @@
 //
 
 #include <CortexMind/cortexmind.hpp>
-#include <gtest/gtest.h>
+#include <iostream>
 
-namespace cortex::_fw {
-    class TensorTest : public ::testing::Test {
-    public:
-        constexpr static auto type = DType::kUNK;
-        constexpr static auto dev = DeviceType::kUNK;
-    };
-} //namespace cortex::_fw
+#include "CortexMind/framework/Tensor/tensor.hpp"
+
+using namespace cortex;
+
+int main() {
+    const Tensor x1({3, 2, 2});
+
+    x1.fill(1.5f);
+
+    std::cout << x1 << std::endl;
+
+    return 0;
+}
+/*
+[[[1.5, 1.5], [1.5, 1.5]], [[1.5, 1.5], [1.5, 1.5]], [[1.5, 1.5], [1.5, 1.5]]]
+*/

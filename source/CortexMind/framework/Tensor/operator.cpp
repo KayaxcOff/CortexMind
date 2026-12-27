@@ -16,19 +16,20 @@ namespace {
     void TensorRecursive(std::ostream& os, const T* data, const tlx::vec<std::int64_t, MAX_DIMS>& shape, const tlx::vec<std::int64_t, MAX_DIMS>& stride, const std::size_t ndim, const std::size_t dim, const std::int64_t offset) {
         os << "[";
 
-        for (std::size_t i = 0; i < shape[ndim]; ++i) {
+        for (std::size_t i = 0; i < shape[dim]; ++i) {
             if (i > 0) {
                 os << ", ";
             }
 
-            const auto currOffset = offset + i * stride[ndim];
+            const auto currOffset = offset + i * stride[dim];
 
-            if (dim + i < ndim) {
+            if (dim + 1 == ndim) {
                 os << data[currOffset];
             } else {
                 TensorRecursive(os, data, shape, stride, ndim, dim + 1, currOffset);
             }
         }
+
         os << "]";
     }
 } //unnamed namespace
@@ -55,7 +56,7 @@ namespace cortex {
 
         return os;
     }
-
+    /*
     Tensor operator+(const float value, const Tensor& t) {
         return t + value;
     }
@@ -68,6 +69,7 @@ namespace cortex {
     Tensor operator/(const float value, const Tensor& t) {
         return value * t.rcp();
     }
+    */
 } //namespace cortex
 
 Tensor Tensor::operator+(const float value) const {

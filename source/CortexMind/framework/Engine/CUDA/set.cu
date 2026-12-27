@@ -73,26 +73,22 @@ namespace {
     }
 } //unnamed namespace
 
-
-
 void cortex::_fw::nv::set(float* dst, const float value, const std::size_t N) noexcept {
     set_impl(dst, value, N);
 }
 
-void set(tlx::bfloat16* dst, const float value, const std::size_t N) noexcept {
+void cortex::_fw::nv::set(tlx::bfloat16* dst, const float value, const std::size_t N) noexcept {
     auto* __restrict__ ptr = reinterpret_cast<__nv_bfloat16*>(dst);
 
     set_impl(ptr, value, N);
 }
 
-
-void set(tlx::half* dst, const float value, const std::size_t N) noexcept {
+void cortex::_fw::nv::set(tlx::half* dst, const float value, const std::size_t N) noexcept {
     auto* __restrict__ ptr = reinterpret_cast<__half*>(dst);
 
     set_impl(ptr, value, N);
 }
 
-
-void set(std::int32_t* dst, const float value, const std::size_t N) noexcept {
+void cortex::_fw::nv::set(std::int32_t* dst, const float value, const std::size_t N) noexcept {
     set_impl(dst, value, N);
 }
