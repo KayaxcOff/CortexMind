@@ -240,6 +240,11 @@ namespace cortex::_fw::avx2 {
         return _mm256_set1_ps(value);
     }
 
+    [[nodiscard]]
+    inline vec8f set(const float a0, const float a1, const float a2, const float a3, const float a4, const float a5, const float a6, const float a7) {
+        return _mm256_setr_ps(a0, a1, a2, a3, a4, a5, a6, a7);
+    }
+
     /**
      * @brief Converts and broadcasts a bfloat16 value across all vector elements.
      * @param value Value to convert and broadcast.

@@ -149,7 +149,16 @@ void Tensor::fill(const float value) const noexcept {
 
     auto attr1 = attr();
 
-    TensorSet::Init(attr1, value);
+    TensorInit::Value(attr1, value);
+}
+
+void Tensor::rand(const std::uint64_t seed) const noexcept {
+    CXM_EXIT_IF(this->storage_->isEmpty(), "Tensor is empty");
+    CXM_EXIT_IF(!this->storage_->isValid(), "Tensor is not allocated");
+
+    auto attr1 = attr();
+
+    TensorInit::Random(attr1, seed);
 }
 
 void Tensor::require() noexcept {

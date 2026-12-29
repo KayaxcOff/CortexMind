@@ -8,9 +8,10 @@
 #include <CortexMind/framework/Tensor/attribute.hpp>
 
 namespace cortex::_fw {
-    class TensorSet {
+    class TensorInit {
     public:
-        static void Init(TensorAttribute& x3, float value) noexcept;
+        static void Value(TensorAttribute& x3, float value) noexcept;
+        static void Random(TensorAttribute& x3, std::uint64_t seed) noexcept;
     };
 } //namespace cortex::_fw
 
