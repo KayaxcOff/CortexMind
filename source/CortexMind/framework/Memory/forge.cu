@@ -10,13 +10,29 @@
 #include <string>
 
 namespace cortex::_fw::nv {
+    /**
+     * @brief Wraps a CUDA runtime error code.
+     *
+     * Provides access to the stored CUDA error and its textual
+     * representation.
+     */
      struct error {
         explicit error(const cudaError_t err) : m_value(err) {}
 
+         /**
+         * @brief Returns the stored CUDA error code.
+         *
+         * @return The wrapped CUDA error code.
+         */
         [[nodiscard]]
         cudaError_t get() const noexcept {
             return this->m_value;
         }
+         /**
+         * @brief Returns the textual description of the stored CUDA error.
+         *
+         * @return A string describing the CUDA error.
+         */
         [[nodiscard]]
         std::string ToString() const {
             return cudaGetErrorString(this->m_value);
@@ -25,6 +41,15 @@ namespace cortex::_fw::nv {
         cudaError_t m_value;
     };
 
+    /**
+     * @brief Allocates memory on the CUDA device.
+     *
+     * Wraps cudaMalloc and handles CUDA allocation errors through
+     * the CortexMind CUDA error handling mechanism.
+     *
+     * @param dst Pointer to the destination device pointer.
+     * @param count The number of bytes to allocate.
+     */
     void malloc(void** dst, const std::size_t count) noexcept {
         const error err(cudaMalloc(dst, count));
         CXM_CUDA_EXIT_IF(err.get(), err.ToString());

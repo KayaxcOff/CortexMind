@@ -48,6 +48,7 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Types/string.cpp
         source/CortexMind/framework/Types/type.cpp
         source/CortexMind/tools/version.cpp
+        ../source/CortexMind/framework/Tools/Errors/level.cpp
 )
 
 if(CXM_IS_CUDA_AVAILABLE)

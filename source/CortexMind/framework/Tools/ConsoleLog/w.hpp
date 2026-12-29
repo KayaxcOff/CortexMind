@@ -11,7 +11,7 @@
 namespace cortex::_fw {
     class WLog {
     public:
-        explicit WLog(errors::LogLevel level);
+        explicit WLog(LogLevel level);
         WLog(const WLog&) = delete;
         WLog(WLog&&) = delete;
         ~WLog();

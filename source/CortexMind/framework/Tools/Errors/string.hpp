@@ -9,11 +9,9 @@
 #include <CortexMind/framework/Tools/Errors/type.hpp>
 #include <string>
 
-namespace cortex::_fw::errors {
+namespace cortex::_fw {
     [[nodiscard]]
     std::string asString(LogLevel item);
-    [[nodiscard]]
-    std::string asString(ErrType item);
 } //namespace cortex::_fw::errors
 
 #endif //CORTEXMIND_FRAMEWORK_TOOLS_ERRORS_AS_STRING_HPP

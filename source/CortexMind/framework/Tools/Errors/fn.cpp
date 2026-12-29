@@ -4,17 +4,16 @@
 
 #include "CortexMind/framework/Tools/Errors/fn.hpp"
 #include <CortexMind/framework/Tools/ConsoleLog/w.hpp>
+#include <CortexMind/framework/Tools/Errors/level.hpp>
 #include <CortexMind/framework/Tools/Errors/string.hpp>
-#include <string_view>
 
 using namespace cortex::_fw::errors;
 
-void cortex::_fw::errors::error_fn(const bool cond, const std::string& msg, const LogLevel level, const std::source_location &sloc) {
-    if (cond) {
-        WLog(level) << "[" << asString(level) << "] : " << msg << "\n" <<
-        "[" << sloc.file_name() << "] | " << sloc.line() << std::endl;
-        if (level == LogLevel::kERROR) {
-            std::abort();
-        }
+void cortex::_fw::ErrorFunction(const std::string &msg, const LogLevel level, const std::source_location &sloc) noexcept {
+    const Level l(level);
+    WLog(l.type()) << "[" << l.ToString() << "] | " << msg << "\n"
+    << "[" << sloc.file_name() << "] : " << sloc.line();
+    if (l.type() == LogLevel::kERROR) {
+        std::exit(1);
     }
 }

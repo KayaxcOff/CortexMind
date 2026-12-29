@@ -6,13 +6,10 @@
 #include <CortexMind/framework/Tools/ConsoleLog/ansi.hpp>
 #include <iostream>
 
-using namespace cortex::_fw::errors;
 using namespace cortex::_fw;
 
 WLog::WLog(const LogLevel level) : m_os(std::cerr) {
     this->m_os << ansi(level);
 }
 
-WLog::~WLog() {
-    this->m_os << ansi(LogLevel::kRESET);
-}
+WLog::~WLog() = default;

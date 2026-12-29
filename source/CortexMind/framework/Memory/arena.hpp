@@ -8,6 +8,11 @@
 #include <cstddef>
 
 namespace cortex::_fw {
+    /**
+     * @brief Represents a memory block managed by an arena.
+     *
+     * Stores the block's size and whether it is currently allocated.
+     */
     struct Block {
         std::size_t size;
         bool used;

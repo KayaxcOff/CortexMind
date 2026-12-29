@@ -4,9 +4,9 @@
 
 #include "CortexMind/framework/Tools/Errors/string.hpp"
 
-using namespace cortex::_fw::errors;
+using namespace cortex::_fw;
 
-std::string cortex::_fw::errors::asString(const LogLevel item) {
+std::string cortex::_fw::asString(const LogLevel item) {
     switch (item) {
         case LogLevel::kERROR:
             return "ERROR";
@@ -18,26 +18,5 @@ std::string cortex::_fw::errors::asString(const LogLevel item) {
             return "RESET";
         default:
             return "UNKNOWN";
-    }
-}
-
-std::string cortex::_fw::errors::asString(const ErrType item) {
-    switch (item) {
-        case SHAPE_MISMATCH:
-            return "shape mismatch";
-        case DTYPE_MISMATCH:
-            return "dtype mismatch";
-        case DEVICE_MISMATCH:
-            return "device mismatch";
-        case ELEMENT_COUNT_MISMATCH:
-            return "element count mismatch";
-        case NOT_CONTIGUOUS:
-            return "not contiguous";
-        case SAME_MEMORY_ADDRESS:
-            return "memory address mismatch";
-        case INVALID_POINTER:
-            return "invalid pointer";
-        default:
-            return "unknown error";
     }
 }
