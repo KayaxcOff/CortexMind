@@ -4,7 +4,6 @@
 
 #include "CortexMind/framework/Tools/ConsoleLog/ansi.hpp"
 
-using namespace cortex::_fw::errors;
 using namespace cortex::_fw;
 
 namespace {
@@ -14,15 +13,15 @@ namespace {
     constexpr char kDefault[]   = "\033[39m";
 } //unnamed namespace
 
-tlx::vstring cortex::_fw::ansi(const LogLevel level) {
+tlx::vstring cortex::_fw::ansi(const Level level) {
     switch (level) {
-        case LogLevel::kERROR:
+        case Level::kERROR:
             return kRed;
-        case LogLevel::kWARNING:
+        case Level::kWARNING:
             return kYellow;
-        case LogLevel::kRESET:
+        case Level::kRESET:
             return kReset;
-        case LogLevel::kDEFAULT:
+        case Level::kDEFAULT:
         default:
             return kDefault;
     }

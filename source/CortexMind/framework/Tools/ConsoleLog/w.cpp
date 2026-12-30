@@ -8,7 +8,7 @@
 
 using namespace cortex::_fw;
 
-WLog::WLog(const LogLevel level) : m_os(std::cerr) {
+WLog::WLog(const Level level) : m_os(std::cerr) {
     this->m_os << ansi(level);
 }
 

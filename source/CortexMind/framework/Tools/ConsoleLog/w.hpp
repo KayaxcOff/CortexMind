@@ -5,13 +5,13 @@
 #ifndef CORTEXMIND_FRAMEWORK_TOOLS_CONSOLE_LOG_W_HPP
 #define CORTEXMIND_FRAMEWORK_TOOLS_CONSOLE_LOG_W_HPP
 
-#include <CortexMind/framework/Tools/Errors/level.hpp>
+#include <CortexMind/framework/Tools/Except/level.hpp>
 #include <ostream>
 
 namespace cortex::_fw {
     class WLog {
     public:
-        explicit WLog(LogLevel level);
+        explicit WLog(Level level);
         WLog(const WLog&) = delete;
         WLog(WLog&&) = delete;
         ~WLog();

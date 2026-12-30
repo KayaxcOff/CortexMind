@@ -5,12 +5,12 @@
 #ifndef CORTEXMIND_FRAMEWORK_TOOLS_CONSOLE_LOG_ANSI_HPP
 #define CORTEXMIND_FRAMEWORK_TOOLS_CONSOLE_LOG_ANSI_HPP
 
-#include <CortexMind/framework/Tools/Errors/level.hpp>
+#include <CortexMind/framework/Tools/Except/level.hpp>
 #include <tlx/string.hpp>
 
 namespace cortex::_fw {
     [[nodiscard]]
-    tlx::vstring ansi(errors::LogLevel level);
+    tlx::vstring ansi(Level level);
 } //namespace cortex::_fw
 
 #endif //CORTEXMIND_FRAMEWORK_TOOLS_CONSOLE_LOG_ANSI_HPP

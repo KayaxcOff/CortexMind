@@ -37,8 +37,9 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Tools/ConsoleLog/operator.cpp
         source/CortexMind/framework/Tools/ConsoleLog/terminal.cpp
         source/CortexMind/framework/Tools/ConsoleLog/w.cpp
-        source/CortexMind/framework/Tools/Errors/fn.cpp
-        source/CortexMind/framework/Tools/Errors/string.cpp
+        source/CortexMind/framework/Tools/Except/helper.cpp
+        source/CortexMind/framework/Tools/Except/log_level.cpp
+        source/CortexMind/framework/Tools/Except/string.cpp
         source/CortexMind/framework/Tools/broadcast.cpp
         source/CortexMind/framework/Tools/cast.cpp
         source/CortexMind/framework/Tools/set.cpp
@@ -48,7 +49,6 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Types/string.cpp
         source/CortexMind/framework/Types/type.cpp
         source/CortexMind/tools/version.cpp
-        ../source/CortexMind/framework/Tools/Errors/level.cpp
 )
 
 if(CXM_IS_CUDA_AVAILABLE)
@@ -68,7 +68,6 @@ if(CXM_IS_CUDA_AVAILABLE)
             source/CortexMind/framework/Engine/CUDA/temp.cu
             source/CortexMind/framework/Memory/forge.cu
             source/CortexMind/framework/Memory/transform.cu
-            source/CortexMind/framework/Tools/Errors/fn.cu
     )
 endif()
 
