@@ -6,7 +6,7 @@
 #include <CortexMind/framework/Engine/CUDA/grid.cuh>
 #include <CortexMind/framework/Engine/KernelOps/Gen/ops.cuh>
 #include <CortexMind/framework/Engine/Kernels/broadcast.cuh>
-#include <CortexMind/framework/Tools/Errors/fn.cuh>
+#include <CortexMind/framework/Tools/Except/helper.hpp>
 #include <CortexMind/framework/Types/visit.hpp>
 #include <array>
 #include <climits>
@@ -53,7 +53,7 @@ namespace {
             kernels::BinaryBroadcast<T, OpType, std::int64_t><<<grid, kBlockSize>>>(plan, x1.as<T>(), x2.as<T>(), x3.as<T>(), un);
         }
         const auto err = cudaGetLastError();
-        CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
+        CXM_CUDA_EXIT_IF(err);
     }
 
     template<typename OpType>

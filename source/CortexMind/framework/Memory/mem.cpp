@@ -3,7 +3,7 @@
 //
 
 #include "CortexMind/framework/Memory/mem.hpp"
-#include <CortexMind/framework/Tools/Errors/fn.hpp>
+#include <CortexMind/framework/Tools/Except/helper.hpp>
 #include <tlx/memory.hpp>
 
 using namespace cortex::_fw;

@@ -10,7 +10,7 @@
 #include <CortexMind/framework/Engine/KernelOps/Gen/ops.cuh>
 #include <CortexMind/framework/Engine/Kernels/reduce.cuh>
 #include <CortexMind/framework/Engine/Kernels/unary.cuh>
-#include <CortexMind/framework/Tools/Errors/fn.cuh>
+#include <CortexMind/framework/Tools/Except/helper.hpp>
 #include <CortexMind/framework/Types/size.hpp>
 #include <CortexMind/framework/Types/visit.hpp>
 #include <cub/cub.cuh>
@@ -151,13 +151,13 @@ void reduce::max(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 
         auto err = cub::DeviceReduce::Max(nullptr, bytes, x1.as<T>(), x3.as<T>(), x1.size(), t.getStream());
 
-        CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
+        CXM_CUDA_EXIT_IF(err);
 
         t.reset();
 
         err = cub::DeviceReduce::Max(reinterpret_cast<void *>(t.offset(bytes)), bytes, x1.as<T>(), x3.as<T>(), x1.size(), t.getStream());
 
-        CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
+        CXM_CUDA_EXIT_IF(err);
     });
 }
 
@@ -167,13 +167,13 @@ void reduce::min(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 
         auto err = cub::DeviceReduce::Min(nullptr, bytes, x1.as<T>(), x3.as<T>(), x1.size(), t.getStream());
 
-        CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
+        CXM_CUDA_EXIT_IF(err);
 
         t.reset();
 
         err = cub::DeviceReduce::Min(reinterpret_cast<void *>(t.offset(bytes)), bytes, x1.as<T>(), x3.as<T>(), x1.size(), t.getStream());
 
-        CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
+        CXM_CUDA_EXIT_IF(err);
     });
 }
 

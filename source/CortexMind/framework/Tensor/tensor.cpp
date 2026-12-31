@@ -8,7 +8,7 @@
 #if CXM_IS_CUDA_AVAILABLE
     #include <CortexMind/framework/Memory/transform.cuh>
 #endif //#if CXM_IS_CUDA_AVAILABLE
-#include <CortexMind/framework/Tools/Errors/fn.hpp>
+#include <CortexMind/framework/Tools/Except/helper.hpp>
 #include <CortexMind/framework/Tools/cast.hpp>
 #include <CortexMind/framework/Tools/set.hpp>
 #include <CortexMind/framework/Types/size.hpp>

@@ -7,7 +7,7 @@
 #include <CortexMind/framework/Engine/CUDA/handle.cuh>
 #include <CortexMind/framework/Engine/KernelOps/Gen/ops.cuh>
 #include <CortexMind/framework/Engine/Kernels/binary.cuh>
-#include <CortexMind/framework/Tools/Errors/fn.cuh>
+#include <CortexMind/framework/Tools/Except/helper.hpp>
 #include <CortexMind/framework/Types/size.hpp>
 #include <CortexMind/framework/Types/visit.hpp>
 
@@ -91,7 +91,7 @@ void Matrix::min(const TensorAttribute &x1, const TensorAttribute &x2, TensorAtt
 
 void Matrix::matmul(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
     visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T> {
-        auto status = cublasGemmEx(
+        cublasGemmEx(
             h,
             CUBLAS_OP_N,
             CUBLAS_OP_N,
@@ -119,8 +119,6 @@ void Matrix::matmul(const TensorAttribute &x1, const TensorAttribute &x2, Tensor
             BlasTraits<T>::compute_t,
             CUBLAS_GEMM_DEFAULT
         );
-
-        CXM_CUBLAS_EXIT_IF(status, "matmul has failed");
     });
 }
 

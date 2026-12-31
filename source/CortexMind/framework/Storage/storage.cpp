@@ -10,7 +10,7 @@
     #include <cstring>
 #endif //#if CXM_IS_CUDA_AVAILABLE #else
 #include <CortexMind/framework/Memory/mem.hpp>
-#include <CortexMind/framework/Tools/Errors/fn.hpp>
+#include <CortexMind/framework/Tools/Except/helper.hpp>
 #include <tlx/utility.hpp>
 #include <utility>
 

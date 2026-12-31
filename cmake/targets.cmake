@@ -57,6 +57,7 @@ if(CXM_IS_CUDA_AVAILABLE)
             source/CortexMind/framework/Engine/CUDA/cast.cu
             source/CortexMind/framework/Engine/CUDA/compare.cu
             source/CortexMind/framework/Engine/CUDA/element_wise.cu
+            source/CortexMind/framework/Engine/CUDA/error_t.cu
             source/CortexMind/framework/Engine/CUDA/grid.cu
             source/CortexMind/framework/Engine/CUDA/handle.cu
             source/CortexMind/framework/Engine/CUDA/matrix.cu

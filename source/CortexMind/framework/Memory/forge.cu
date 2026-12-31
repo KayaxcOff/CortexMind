@@ -3,44 +3,12 @@
 //
 
 #include "CortexMind/framework/Memory/forge.cuh"
-#include <CortexMind/framework/Tools/Errors/fn.cuh>
-#include <CortexMind/framework/Tools/Errors/fn.hpp>
+#include <CortexMind/framework/Tools/Except/helper.hpp>
 #include <tlx/memory.hpp>
 #include <cuda_runtime.h>
 #include <string>
 
 namespace cortex::_fw::nv {
-    /**
-     * @brief Wraps a CUDA runtime error code.
-     *
-     * Provides access to the stored CUDA error and its textual
-     * representation.
-     */
-     struct error {
-        explicit error(const cudaError_t err) : m_value(err) {}
-
-         /**
-         * @brief Returns the stored CUDA error code.
-         *
-         * @return The wrapped CUDA error code.
-         */
-        [[nodiscard]]
-        cudaError_t get() const noexcept {
-            return this->m_value;
-        }
-         /**
-         * @brief Returns the textual description of the stored CUDA error.
-         *
-         * @return A string describing the CUDA error.
-         */
-        [[nodiscard]]
-        std::string ToString() const {
-            return cudaGetErrorString(this->m_value);
-        }
-    private:
-        cudaError_t m_value;
-    };
-
     /**
      * @brief Allocates memory on the CUDA device.
      *
@@ -51,8 +19,7 @@ namespace cortex::_fw::nv {
      * @param count The number of bytes to allocate.
      */
     void malloc(void** dst, const std::size_t count) noexcept {
-        const error err(cudaMalloc(dst, count));
-        CXM_CUDA_EXIT_IF(err.get(), err.ToString());
+        CXM_CUDA_EXIT_IF(cudaMalloc(dst, count));
     }
 } //cortex::_fw::nv
 
@@ -65,8 +32,7 @@ ForgeChunk::ForgeChunk(const std::size_t size) : ArenaBase(size) {
 }
 
 ForgeChunk::~ForgeChunk() {
-    const nv::error err(cudaFree(this->m_buffer));
-    CXM_CUDA_EXIT_IF(err.get(), err.ToString());
+    CXM_CUDA_EXIT_IF(cudaFree(this->m_buffer));
 }
 
 std::byte *ForgeChunk::allocate(const std::size_t count, const std::size_t alignment) noexcept {

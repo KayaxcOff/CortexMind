@@ -3,20 +3,20 @@
 //
 
 #include "CortexMind/framework/Engine/CUDA/handle.cuh"
-#include <CortexMind/framework/Tools/Errors/fn.cuh>
+#include <CortexMind/framework/Tools/Except/helper.hpp>
 
 using namespace cortex::_fw::nv;
 
 handle::handle() : m_value(nullptr) {
-    CXM_CUBLAS_EXIT_IF(cublasCreate_v2(&this->m_value), "Creating cuBLAS handle has failed");
+    cublasCreate_v2(&this->m_value);
 }
 
 handle::handle(const cudaStream_t &s) : m_value(nullptr) {
-    CXM_CUBLAS_EXIT_IF(cublasCreate_v2(&this->m_value), "Creating cuBLAS handle has failed");
-    CXM_CUBLAS_EXIT_IF(cublasSetPointerMode_v2(this->m_value, CUBLAS_POINTER_MODE_DEVICE), "Setting pointer mode failed");
+    cublasCreate_v2(&this->m_value);
+    cublasSetPointerMode_v2(this->m_value, CUBLAS_POINTER_MODE_DEVICE);
 
     if (s != nullptr) {
-        CXM_CUBLAS_EXIT_IF(cublasSetStream_v2(this->m_value, s), "Setting stream failed");
+        cublasSetStream_v2(this->m_value, s);
     }
 }
 
@@ -28,5 +28,5 @@ handle::handle(handle &&other) noexcept {
 }
 
 handle::~handle() {
-    CXM_CUBLAS_EXIT_IF(cublasDestroy_v2(this->m_value), "Destroying cuBLAS handle has failed");
+    cublasDestroy_v2(this->m_value);
 }

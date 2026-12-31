@@ -5,7 +5,7 @@
 #ifndef CORTEXMIND_FRAMEWORK_TYPES_VISIT_HPP
 #define CORTEXMIND_FRAMEWORK_TYPES_VISIT_HPP
 
-#include <CortexMind/framework/Tools/Errors/fn.hpp>
+#include <CortexMind/framework/Tools/Except/helper.hpp>
 #include <CortexMind/framework/Types/dtype.hpp>
 #include <tlx/float.hpp>
 #include <tlx/utility.hpp>

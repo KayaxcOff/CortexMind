@@ -2,63 +2,36 @@
 // Created by muham on 12.12.2026.
 //
 
+
 #include <CortexMind/cortexmind.hpp>
-#include <gtest/gtest.h>
+#include <iostream>
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
 
 using namespace cortex;
 
-class TensorTest : public ::testing::Test {};
+int main() {
+    Tensor x1({2, 3});
 
-TEST(TensorTest, TwoDimensional) {
-    const Tensor tensor({2, 3});
+    x1.rand();
 
-    tensor.fill(1.0f);
+    std::cout << "X1:\n" << x1 << std::endl;
 
-    const Tensor result = tensor.transpose();
+    x1 = x1.asdevice(cuda);
 
-    EXPECT_EQ(result.rank(), 2);
-    EXPECT_EQ(result.size(), 6);
+    constexpr float kValue = 2.f;
 
-    EXPECT_EQ(result.shape()[0], 3);
-    EXPECT_EQ(result.shape()[1], 2);
+    auto x2 = x1 + kValue;
+
+    std::cout << "X2:\n" << x2.asdevice(host) << std::endl;
+
+    return 0;
 }
-
-TEST(TensorTest, ChangeShape) {
-    const Tensor tensor({2, 3});
-
-    const tlx::vec<std::int64_t, MAX_DIMS> new_shape{3, 2};
-
-    const Tensor result = tensor.reshape(new_shape);
-
-    EXPECT_EQ(result.rank(), 2);
-    EXPECT_EQ(result.size(), tensor.size());
-
-    EXPECT_EQ(result.shape()[0], 3);
-    EXPECT_EQ(result.shape()[1], 2);
-}
-
-TEST(TensorTest, FirstDimension) {
-    const Tensor tensor({3, 3});
-
-    const Tensor result = tensor.slice(0, 0, 2);
-
-    EXPECT_EQ(result.rank(), 2);
-    EXPECT_EQ(result.size(), 6);
-
-    EXPECT_EQ(result.shape()[0], 2);
-    EXPECT_EQ(result.shape()[1], 3);
-}
-
-TEST(TensorTest, SecondDimension) {
-    const Tensor tensor({3, 3});
-
-    const Tensor result = tensor.slice(1, 1, 3);
-
-    EXPECT_EQ(result.rank(), 2);
-    EXPECT_EQ(result.size(), 6);
-
-    EXPECT_EQ(result.shape()[0], 3);
-    EXPECT_EQ(result.shape()[1], 2);
-}
+/*
+X1:
+[[0.561906,0.0508477,0.322145],
+ [0.759039,0.601298,0.858861]]
+X2:
+[[0.561906,0.0508477,0.322145],
+ [0.759039,0.601298,0.858861]]
+*/

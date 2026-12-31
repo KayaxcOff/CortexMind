@@ -3,8 +3,7 @@
 //
 
 #include "CortexMind/framework/Engine/CUDA/temp.cuh"
-#include <CortexMind/framework/Tools/Errors/fn.cuh>
-#include <CortexMind/framework/Tools/Errors/fn.hpp>
+#include <CortexMind/framework/Tools/Except/helper.hpp>
 #include <tlx/memory.hpp>
 #include <cuda_runtime.h>
 
@@ -17,13 +16,13 @@ namespace {
 
 temp::temp() : m_value(nullptr), m_offset(0) {
     const auto err = cudaMallocAsync(&this->m_value, kCapacity, this->m_stream);
-    CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
+    CXM_CUDA_EXIT_IF(err);
 }
 
 temp::~temp() {
     if (this->m_value) {
         const auto err = cudaFreeAsync(this->m_value, this->m_stream);
-        CXM_CUDA_EXIT_IF(err, cudaGetErrorString(err));
+        CXM_CUDA_EXIT_IF(err);
     }
 }
 
