@@ -3,7 +3,12 @@
 //
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
-#include <CortexMind/framework/Engine/Dispatch/reduce.hpp>
+#include <CortexMind/framework/Engine/AVX2/reduce.hpp>
+#include <CortexMind/framework/Engine/AVX2/wise.hpp>
+#if CXM_IS_CUDA_AVAILABLE
+    #include <CortexMind/framework/Engine/CUDA/element_wise.cuh>
+    #include <CortexMind/framework/Engine/CUDA/reduce.cuh>
+#endif //#if CXM_IS_CUDA_AVAILABLE
 #include <CortexMind/framework/Gradient/operations.hpp>
 #if CXM_IS_CUDA_AVAILABLE
     #include <CortexMind/framework/Memory/transform.cuh>
@@ -193,7 +198,13 @@ Tensor Tensor::sum() const {
     const auto attr1 = attr();
     auto attr3 = output.attr();
 
-    TensorReduce::Sum(attr1, attr3);
+    if (device() == DeviceType::kHOST) {
+        avx2::reduce::sum(attr1, attr3);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::reduce::sum(attr1, attr3);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
 
     if (output.isRequired()) {
         output.flow_ = std::make_shared<meta::Sum>(pack());
@@ -208,7 +219,13 @@ Tensor Tensor::mean() const {
     const auto attr1 = attr();
     auto attr3 = output.attr();
 
-    TensorReduce::Mean(attr1, attr3);
+    if (device() == DeviceType::kHOST) {
+        avx2::reduce::mean(attr1, attr3);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::reduce::mean(attr1, attr3);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
 
     if (output.isRequired()) {}
 
@@ -262,7 +279,26 @@ Tensor Tensor::slice(const std::size_t dim, const std::int64_t start, const std:
     return output;
 }
 
-Tensor Tensor::asdevice(const DeviceType item) {
+Tensor Tensor::log() const {
+    Tensor output(shape(), dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    auto attr3 = output.attr();
+
+    if (device() == DeviceType::kHOST) {
+        avx2::wise::log(attr1, attr3);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::ElementWise::log(attr1, attr3);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
+
+    if (output.isRequired()) {}
+
+    return output;
+}
+
+Tensor Tensor::asdevice(const DeviceType item) const {
     if (device() == item) {
         return *this;
     }
@@ -296,7 +332,7 @@ Tensor Tensor::asdevice(const DeviceType item) {
     #endif //#if CXM_IS_CUDA_AVAILABLE #else
 }
 
-Tensor Tensor::astype(const DType item) {
+Tensor Tensor::astype(const DType item) const {
     CXM_EXIT_IF(!isContiguous(), "Tensor must be contiguous");
     CXM_EXIT_IF(item == DType::kUNK, "Tensor's type can't be unknown");
 

@@ -3,7 +3,13 @@
 //
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
-#include <CortexMind/framework/Engine/Dispatch/scalar.hpp>
+#include <CortexMind/framework/Engine/AVX2/matrix.hpp>
+#include <CortexMind/framework/Engine/AVX2/scalar.hpp>
+#if CXM_IS_CUDA_AVAILABLE
+    #include <CortexMind/framework/Engine/CUDA/matrix.cuh>
+    #include <CortexMind/framework/Engine/CUDA/scalar.cuh>
+#endif //#if CXM_IS_CUDA_AVAILABLE
+#include <CortexMind/framework/Tools/Except/helper.hpp>
 #include <CortexMind/framework/Types/visit.hpp>
 #include <tlx/concepts.hpp>
 #include <tlx/utility.hpp>
@@ -76,13 +82,183 @@ namespace cortex {
     */
 } //namespace cortex
 
+Tensor Tensor::operator+(const Tensor &other) const {
+    CXM_EXIT_IF(dtype() != other.dtype(), "DTypes mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Devices mismatch");
+
+    Tensor output(shape(), dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    const auto attr2 = other.attr();
+    auto attr3 = output.attr();
+
+    if (device() == DeviceType::kHOST) {
+        avx2::matrix_t::add(attr1, attr2, attr3);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Matrix::add(attr1, attr2, attr3);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
+
+    if (output.isRequired()) {}
+
+    return output;
+}
+
+Tensor Tensor::operator-(const Tensor &other) const {
+    CXM_EXIT_IF(dtype() != other.dtype(), "DTypes mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Devices mismatch");
+
+    Tensor output(shape(), dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    const auto attr2 = other.attr();
+    auto attr3 = output.attr();
+
+    if (device() == DeviceType::kHOST) {
+        avx2::matrix_t::sub(attr1, attr2, attr3);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Matrix::sub(attr1, attr2, attr3);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
+
+    if (output.isRequired()) {}
+
+    return output;
+}
+
+Tensor Tensor::operator*(const Tensor &other) const {
+    CXM_EXIT_IF(dtype() != other.dtype(), "DTypes mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Devices mismatch");
+
+    Tensor output(shape(), dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    const auto attr2 = other.attr();
+    auto attr3 = output.attr();
+
+    if (device() == DeviceType::kHOST) {
+        avx2::matrix_t::mul(attr1, attr2, attr3);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Matrix::mul(attr1, attr2, attr3);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
+
+    if (output.isRequired()) {}
+
+    return output;
+}
+
+Tensor Tensor::operator/(const Tensor &other) const {
+    CXM_EXIT_IF(dtype() != other.dtype(), "DTypes mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Devices mismatch");
+
+    Tensor output(shape(), dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    const auto attr2 = other.attr();
+    auto attr3 = output.attr();
+
+    if (device() == DeviceType::kHOST) {
+        avx2::matrix_t::div(attr1, attr2, attr3);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Matrix::div(attr1, attr2, attr3);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
+
+    if (output.isRequired()) {}
+
+    return output;
+}
+
+Tensor &Tensor::operator+=(const Tensor &other) noexcept {
+    CXM_EXIT_IF(dtype() != other.dtype(), "DTypes mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Devices mismatch");
+
+    auto attr1 = attr();
+    const auto attr2 = other.attr();
+
+    if (device() == DeviceType::kHOST) {
+        avx2::matrix_t::add(attr1, attr2);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Matrix::add(attr1, attr2);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
+
+    return *this;
+}
+
+Tensor &Tensor::operator-=(const Tensor &other) noexcept {
+    CXM_EXIT_IF(dtype() != other.dtype(), "DTypes mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Devices mismatch");
+
+    auto attr1 = attr();
+    const auto attr2 = other.attr();
+
+    if (device() == DeviceType::kHOST) {
+        avx2::matrix_t::sub(attr1, attr2);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Matrix::sub(attr1, attr2);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
+
+    return *this;
+}
+
+Tensor &Tensor::operator*=(const Tensor &other) noexcept {
+    CXM_EXIT_IF(dtype() != other.dtype(), "DTypes mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Devices mismatch");
+
+    auto attr1 = attr();
+    const auto attr2 = other.attr();
+
+    if (device() == DeviceType::kHOST) {
+        avx2::matrix_t::mul(attr1, attr2);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Matrix::mul(attr1, attr2);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
+
+    return *this;
+}
+
+Tensor &Tensor::operator/=(const Tensor &other) noexcept {
+    CXM_EXIT_IF(dtype() != other.dtype(), "DTypes mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Devices mismatch");
+
+    auto attr1 = attr();
+    const auto attr2 = other.attr();
+
+    if (device() == DeviceType::kHOST) {
+        avx2::matrix_t::div(attr1, attr2);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Matrix::div(attr1, attr2);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
+
+    return *this;
+}
+
 Tensor Tensor::operator+(const float value) const {
     Tensor output(shape(), dtype(), device(), isRequired());
 
     const auto attr1 = attr();
     auto attr3 = output.attr();
 
-    TensorScalar::Add(attr1, value, attr3);
+    if (device() == DeviceType::kHOST) {
+        avx2::ScalarOp::add(attr1, value, attr3);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Scalar::add(attr1, value, attr3);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
 
     return output;
 }
@@ -93,7 +269,13 @@ Tensor Tensor::operator-(const float value) const {
     const auto attr1 = attr();
     auto attr3 = output.attr();
 
-    TensorScalar::Sub(attr1, value, attr3);
+    if (device() == DeviceType::kHOST) {
+        avx2::ScalarOp::sub(attr1, value, attr3);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Scalar::sub(attr1, value, attr3);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
 
     return output;
 }
@@ -104,7 +286,13 @@ Tensor Tensor::operator*(const float value) const {
     const auto attr1 = attr();
     auto attr3 = output.attr();
 
-    TensorScalar::Mul(attr1, value, attr3);
+    if (device() == DeviceType::kHOST) {
+        avx2::ScalarOp::mul(attr1, value, attr3);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Scalar::mul(attr1, value, attr3);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
 
     return output;
 }
@@ -115,7 +303,13 @@ Tensor Tensor::operator/(const float value) const {
     const auto attr1 = attr();
     auto attr3 = output.attr();
 
-    TensorScalar::Div(attr1, value, attr3);
+    if (device() == DeviceType::kHOST) {
+        avx2::ScalarOp::div(attr1, value, attr3);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Scalar::div(attr1, value, attr3);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
 
     return output;
 }
@@ -123,7 +317,13 @@ Tensor Tensor::operator/(const float value) const {
 Tensor &Tensor::operator+=(const float value) noexcept {
     auto attr1 = attr();
 
-    TensorScalar::Add(attr1, value);
+    if (device() == DeviceType::kHOST) {
+        avx2::ScalarOp::add(attr1, value);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Scalar::add(attr1, value);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
 
     return *this;
 }
@@ -131,7 +331,13 @@ Tensor &Tensor::operator+=(const float value) noexcept {
 Tensor &Tensor::operator-=(const float value) noexcept {
     auto attr1 = attr();
 
-    TensorScalar::Sub(attr1, value);
+    if (device() == DeviceType::kHOST) {
+        avx2::ScalarOp::sub(attr1, value);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Scalar::sub(attr1, value);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
 
     return *this;
 }
@@ -139,7 +345,13 @@ Tensor &Tensor::operator-=(const float value) noexcept {
 Tensor &Tensor::operator*=(const float value) noexcept {
     auto attr1 = attr();
 
-    TensorScalar::Mul(attr1, value);
+    if (device() == DeviceType::kHOST) {
+        avx2::ScalarOp::mul(attr1, value);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Scalar::div(attr1, value);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
 
     return *this;
 }
@@ -147,7 +359,13 @@ Tensor &Tensor::operator*=(const float value) noexcept {
 Tensor &Tensor::operator/=(const float value) noexcept {
     auto attr1 = attr();
 
-    TensorScalar::Div(attr1, value);
+    if (device() == DeviceType::kHOST) {
+        avx2::ScalarOp::div(attr1, value);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::Scalar::div(attr1, value);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
 
     return *this;
 }
