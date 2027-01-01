@@ -248,9 +248,9 @@ Tensor Tensor::asdevice(const DeviceType item) {
 
         visit_dtype(dtype(), [&]<tlx::tmtype_like T>{
             if (item == DeviceType::kHOST) {
-                transform::download(attr3.as<T>(), attr1.as<T>(), size());
+                transform::download(attr3.as<T>(), attr1.as<T>(), this->storage_->size());
             } else {
-                transform::upload(attr3.as<T>(), attr1.as<T>(), size());
+                transform::upload(attr3.as<T>(), attr1.as<T>(), this->storage_->size());
             }
         });
 

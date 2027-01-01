@@ -3,22 +3,27 @@
 //
 
 #include "CortexMind/framework/Memory/transform.cuh"
+#include <CortexMind/framework/Tools/Except/helper.hpp>
 #include <cuda_runtime.h>
+
+namespace cortex::_fw::nv {
+    constexpr auto HOST_TO_DEVICE = cudaMemcpyHostToDevice;
+    constexpr auto DEVICE_TO_HOST = cudaMemcpyDeviceToHost;
+    constexpr auto DEVICE_TO_DEVICE = cudaMemcpyDeviceToDevice;
+
+    void memcpy(void *dst, const void *src, const std::size_t size, const cudaMemcpyKind kind) noexcept {
+        CXM_CUDA_EXIT_IF(cudaMemcpy(dst, src, size, kind));
+    }
+} //namespace cortex::_fw::nv
 
 using namespace cortex::_fw;
 
-namespace {
-    constexpr auto kH2D = cudaMemcpyHostToDevice;
-    constexpr auto kD2D = cudaMemcpyDeviceToHost;
-    constexpr auto kD2H = cudaMemcpyDeviceToDevice;
-} //unnamed namespace
-
 void transform::upload(void *dst, const void *src, const std::size_t size) noexcept {
-    cudaMemcpy(dst, src, size, kH2D);
+    nv::memcpy(dst, src, size, nv::HOST_TO_DEVICE);
 }
 
 void transform::download(void *dst, const void *src, const std::size_t size) noexcept {
-    cudaMemcpy(dst, src, size, kD2H);
+    nv::memcpy(dst, src, size, nv::DEVICE_TO_HOST);
 }
 
 void transform::copy_h2h(void *dst, const void *src, const std::size_t size) noexcept {
@@ -26,5 +31,5 @@ void transform::copy_h2h(void *dst, const void *src, const std::size_t size) noe
 }
 
 void transform::copy_d2d(void *dst, const void *src, const std::size_t size) noexcept {
-    cudaMemcpy(dst, src, size, kD2D);
+    nv::memcpy(dst, src, size, nv::DEVICE_TO_DEVICE);
 }
