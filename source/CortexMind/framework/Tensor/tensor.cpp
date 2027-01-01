@@ -202,6 +202,19 @@ Tensor Tensor::sum() const {
     return output;
 }
 
+Tensor Tensor::mean() const {
+    Tensor output({1}, dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    auto attr3 = output.attr();
+
+    TensorReduce::Mean(attr1, attr3);
+
+    if (output.isRequired()) {}
+
+    return output;
+}
+
 Tensor Tensor::transpose() const {
     CXM_EXIT_IF(rank() < 2, "Tensor's dimension must be min 2");
 
@@ -221,7 +234,6 @@ Tensor Tensor::transpose() const {
 
 Tensor Tensor::reshape(const tlx::vec<std::int64_t, 5> &_shape) const {
     CXM_EXIT_IF(size() != numel(_shape), "Tensor's new shape causes different num of elements");
-    CXM_EXIT_IF(rank() != _shape.size(), "Tensor's dimension with new shape and tensor's main dimension mismatch");
 
     Tensor output(*this);
 

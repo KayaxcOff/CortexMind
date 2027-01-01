@@ -10,6 +10,7 @@
 namespace cortex::_fw {
     struct TensorReduce {
         static void Sum(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
+        static void Mean(const TensorAttribute& x1, TensorAttribute& x3) noexcept;
     };
 } //namespace cortex::_fw
 

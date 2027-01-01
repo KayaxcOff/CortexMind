@@ -12,7 +12,9 @@
 #include <CortexMind/framework/Storage/storage.hpp>
 #include <CortexMind/framework/Tensor/attribute.hpp>
 #include <CortexMind/framework/Tensor/item.hpp>
+#include <CortexMind/framework/Types/visit.hpp>
 #include <CortexMind/framework/Types/type.hpp>
+#include <array>
 #include <initializer_list>
 #include <memory>
 #include <span>
@@ -29,18 +31,6 @@ namespace cortex {
         Tensor(const Tensor& other);
         Tensor(Tensor&& other) noexcept;
         ~Tensor();
-
-        template<typename ... Args>
-        [[nodiscard]]
-        float at(Args... args) noexcept {
-            static_assert(sizeof...(Args) <= 5, "Tensor can have maximum 5 dim");
-        }
-
-        template<typename ... Args>
-        [[nodiscard]]
-        float at(Args... args) const noexcept {
-            static_assert(sizeof...(Args) <= 5, "Tensor can have maximum 5 dim");
-        }
 
         [[nodiscard]]
         std::size_t size() const noexcept;

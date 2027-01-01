@@ -120,6 +120,38 @@ Tensor Tensor::operator/(const float value) const {
     return output;
 }
 
+Tensor &Tensor::operator+=(const float value) noexcept {
+    auto attr1 = attr();
+
+    TensorScalar::Add(attr1, value);
+
+    return *this;
+}
+
+Tensor &Tensor::operator-=(const float value) noexcept {
+    auto attr1 = attr();
+
+    TensorScalar::Sub(attr1, value);
+
+    return *this;
+}
+
+Tensor &Tensor::operator*=(const float value) noexcept {
+    auto attr1 = attr();
+
+    TensorScalar::Mul(attr1, value);
+
+    return *this;
+}
+
+Tensor &Tensor::operator/=(const float value) noexcept {
+    auto attr1 = attr();
+
+    TensorScalar::Div(attr1, value);
+
+    return *this;
+}
+
 Tensor &Tensor::operator=(const Tensor &other) {
     if (this != &other) {
         this->storage_ = other.storage_;
