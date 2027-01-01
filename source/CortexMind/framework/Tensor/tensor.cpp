@@ -15,6 +15,18 @@
 #include <CortexMind/framework/Types/visit.hpp>
 #include <tlx/utility.hpp>
 
+namespace {
+    [[nodiscard]]
+    std::size_t numel(const tlx::vec<std::int64_t, MAX_DIMS>& shape) noexcept {
+        std::size_t output = 1;
+
+        for (const auto& item : shape) {
+            output *= item;
+        }
+        return output;
+    }
+} //unnamed namespace
+
 using namespace cortex::_fw;
 using namespace cortex;
 
@@ -143,7 +155,12 @@ void Tensor::backward(const Tensor &_grad) const noexcept {
     }
 }
 
+void Tensor::contiguous() noexcept {
+    this->m_shape.Init();
+}
+
 void Tensor::fill(const float value) const noexcept {
+    CXM_EXIT_IF(!isContiguous(), "Tensor must be contiguous");
     CXM_EXIT_IF(this->storage_->isEmpty(), "Tensor is empty");
     CXM_EXIT_IF(!this->storage_->isValid(), "Tensor is not allocated");
 
@@ -153,6 +170,7 @@ void Tensor::fill(const float value) const noexcept {
 }
 
 void Tensor::rand(const std::uint64_t seed) const noexcept {
+    CXM_EXIT_IF(!isContiguous(), "Tensor must be contiguous");
     CXM_EXIT_IF(this->storage_->isEmpty(), "Tensor is empty");
     CXM_EXIT_IF(!this->storage_->isValid(), "Tensor is not allocated");
 
@@ -202,6 +220,7 @@ Tensor Tensor::transpose() const {
 }
 
 Tensor Tensor::reshape(const tlx::vec<std::int64_t, 5> &_shape) const {
+    CXM_EXIT_IF(size() != numel(_shape), "Tensor's new shape causes different num of elements");
     CXM_EXIT_IF(rank() != _shape.size(), "Tensor's dimension with new shape and tensor's main dimension mismatch");
 
     Tensor output(*this);

@@ -26,7 +26,7 @@ void cortex::_fw::ErrorFn(const std::string &msg, const Level level, const std::
     << "[" << sloc.file_name() << "] : " << sloc.line() << std::endl;
 
     if (log.type() == Level::kERROR) {
-        std::exit(kExitCode);
+        std::abort();
     }
 }
 
@@ -36,11 +36,12 @@ void cortex::_fw::ErrorFn(const std::string &msg, const Level level, const std::
 
         if (err_t.type() != cudaSuccess) {
             const LogLevel log(Level::kERROR);
+            terminal.Init();
 
             WLog(log.type()) << "[" << log.ToString() << "] | " << err_t.ToString() << "\n"
             << "[" << sloc.file_name() << "] : " << sloc.line() << std::endl;
 
-            std::exit(kExitCode);
+            std::abort();
         }
     }
 #endif //#if CXM_IS_CUDA_AVAILABLE

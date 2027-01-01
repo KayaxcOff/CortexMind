@@ -30,6 +30,18 @@ namespace cortex {
         Tensor(Tensor&& other) noexcept;
         ~Tensor();
 
+        template<typename ... Args>
+        [[nodiscard]]
+        float at(Args... args) noexcept {
+            static_assert(sizeof...(Args) <= 5, "Tensor can have maximum 5 dim");
+        }
+
+        template<typename ... Args>
+        [[nodiscard]]
+        float at(Args... args) const noexcept {
+            static_assert(sizeof...(Args) <= 5, "Tensor can have maximum 5 dim");
+        }
+
         [[nodiscard]]
         std::size_t size() const noexcept;
         [[nodiscard]]
@@ -52,6 +64,7 @@ namespace cortex {
 
         void backward() const noexcept;
         void backward(const Tensor& _grad) const noexcept;
+        void contiguous() noexcept;
         void fill(float value) const noexcept;
         void rand(std::uint64_t seed = 1) const noexcept;
         void require() noexcept;
