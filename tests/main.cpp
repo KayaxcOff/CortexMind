@@ -12,16 +12,19 @@ using namespace cortex;
 int main() {
     const Tensor x1({3, 2}, f16);
     const Tensor x2({3, 2}, f16);
+    const Tensor x3({3, 2}, f16);
 
     x1.rand(2.f);
     x2.rand(3.f);
+    x3.rand(2.f);
 
     std::cout << "Tensor 1:\n" << x1 << std::endl;
     std::cout << "Tensor 2:\n" << x2 << std::endl;
+    std::cout << "Tensor 3:\n" << x3 << std::endl;
 
-    const auto x3 = x1.asdevice(cuda) + x2.asdevice(cuda);
+    const auto x4 = x1.asdevice(cuda) + x2.asdevice(cuda) - x3.asdevice(cuda);
 
-    std::cout << "Result:\n" << x3.asdevice(host) << std::endl;
+    std::cout << "Result:\n" << x4.asdevice(host) << std::endl;
 
     return 0;
 }
