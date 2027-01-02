@@ -39,6 +39,29 @@ namespace cortex::_fw {
                 CXM_EXIT_IF(true, "unknown DType");
         }
     }
+
+    template<typename T>
+    decltype(auto) visit(const DType type, T&& t) {
+        switch (type) {
+            case DType::kFP32: {
+                return tlx::forward<T>(t).template operator()<float>();
+            }
+            case DType::kBF16: {
+                return tlx::forward<T>(t).template operator()<tlx::bfloat16>();
+            }
+            case DType::kFP16: {
+                return tlx::forward<T>(t).template operator()<tlx::half>();
+            }
+            case DType::kI32: {
+                return tlx::forward<T>(t).template operator()<std::int32_t>();
+            }
+            case DType::kUNK: {
+                ErrorFn("DType can't be unknown", Level::kERROR);
+            }
+            default:
+                break;
+        }
+    }
 } //namespace cortex::_fw
 
 #endif //CORTEXMIND_FRAMEWORK_TYPES_VISIT_HPP

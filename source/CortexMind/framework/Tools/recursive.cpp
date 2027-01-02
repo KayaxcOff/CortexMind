@@ -8,7 +8,7 @@
 using namespace cortex::_fw;
 
 void cortex::_fw::TensorRecursivePrint(std::ostream &os, const TensorAttribute &attr, const std::int64_t offset, const std::int64_t dim) noexcept {
-    visit_dtype(attr.dtype(), [&]<tlx::tmtype_like T>{
+    visit(attr.dtype(), [&]<tlx::ttype_like T>{
         os << "[";
 
         for (std::size_t i = 0; i < attr.getShape()[dim]; ++i) {
@@ -25,7 +25,7 @@ void cortex::_fw::TensorRecursivePrint(std::ostream &os, const TensorAttribute &
             if (dim + 1 == attr.ndim()) {
                 os << attr.as<T>()[currOffset];
             } else {
-                TensorRecursivePrint(os, attr, dim + 1, static_cast<std::int64_t>(currOffset));
+                TensorRecursivePrint(os, attr,  static_cast<std::int64_t>(currOffset), dim + 1);
             }
         }
 

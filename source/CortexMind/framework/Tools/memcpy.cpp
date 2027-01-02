@@ -10,9 +10,9 @@
 
 using namespace cortex::_fw;
 
-void cortex::_fw::memcpy(const TensorAttribute &x1, TensorAttribute &x3, std::size_t size, const DeviceType device) noexcept {
+void cortex::_fw::memcpy(const TensorAttribute &x1, TensorAttribute &x3, const std::size_t size, const DeviceType device) noexcept {
     #if CXM_IS_CUDA_AVAILABLE
-        visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+        visit(x1.dtype(), [&]<tlx::ttype_like T>{
             if (device == DeviceType::kHOST) {
                 transform::download(x3.as<T>(), x1.as<T>(), size);
             } else {
