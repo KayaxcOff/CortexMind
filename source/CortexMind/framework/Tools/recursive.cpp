@@ -3,7 +3,7 @@
 //
 
 #include "CortexMind/framework/Tools/recursive.hpp"
-#include <CortexMind/framework/Types/visit.hpp>
+#include <CortexMind/framework/Types/visit_i32.hpp>
 
 using namespace cortex::_fw;
 
@@ -11,7 +11,8 @@ void cortex::_fw::TensorRecursivePrint(std::ostream &os, const TensorAttribute &
     visit(attr.dtype(), [&]<tlx::ttype_like T>{
         os << "[";
 
-        for (std::size_t i = 0; i < attr.getShape()[dim]; ++i) {
+        const auto size = static_cast<std::size_t>(attr.getShape()[dim]);
+        for (std::size_t i = 0; i < size; ++i) {
             if (i > 0) {
                 os << ",";
             }
@@ -22,7 +23,7 @@ void cortex::_fw::TensorRecursivePrint(std::ostream &os, const TensorAttribute &
 
             const auto currOffset = offset + i * attr.getStride()[dim];
 
-            if (dim + 1 == attr.ndim()) {
+            if (static_cast<std::size_t>(dim + 1) == attr.ndim()) {
                 os << attr.as<T>()[currOffset];
             } else {
                 TensorRecursivePrint(os, attr,  static_cast<std::int64_t>(currOffset), dim + 1);

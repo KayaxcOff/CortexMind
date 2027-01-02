@@ -12,8 +12,8 @@
 using namespace cortex::_fw;
 
 void convert::operator()(const TensorAttribute& x1, TensorAttribute& x3) {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T1>{
-        visit_dtype(x3.dtype(), [&]<tlx::tmtype_like T3>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T1>{
+        visit(x3.dtype(), [&]<tlx::tmtype_like T3>{
             if (x1.device() == DeviceType::kHOST) {
                 avx2::cast cast;
                 cast(x3.as<T3>(), x1.as<T1>(), x1.size());

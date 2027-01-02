@@ -106,7 +106,7 @@ namespace {
 } //unnamed namespace
 
 void reduce::sum(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Reduce<T, ops::Sum><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), x1.size());
@@ -114,7 +114,7 @@ void reduce::sum(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 }
 
 void reduce::sum(const TensorAttribute &x1, TensorAttribute &x3, const std::size_t inner, const std::size_t dim, const std::size_t outer) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::ttype_like T>{
+    visit(x1.dtype(), [&]<tlx::ttype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Sum<T><<<grid, kBlockSize>>>(x1.as<T>(), x3.as<T>(), inner, dim, outer);
@@ -132,7 +132,7 @@ void reduce::variance(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 
 void reduce::stdv(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
     variance(x1, x3);
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         kernels::Unary<T, ops::Sqrt><<<1, 1, 0, t.getStream()>>>(x3.as<T>(), x3.as<T>(), x3.size());
     });
 }
@@ -146,7 +146,7 @@ void reduce::norm2(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 }
 
 void reduce::max(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         std::size_t bytes = 0;
 
         auto err = cub::DeviceReduce::Max(nullptr, bytes, x1.as<T>(), x3.as<T>(), x1.size(), t.getStream());
@@ -162,7 +162,7 @@ void reduce::max(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 }
 
 void reduce::min(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         std::size_t bytes = 0;
 
         auto err = cub::DeviceReduce::Min(nullptr, bytes, x1.as<T>(), x3.as<T>(), x1.size(), t.getStream());

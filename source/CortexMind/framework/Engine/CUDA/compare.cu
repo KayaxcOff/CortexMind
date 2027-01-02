@@ -12,7 +12,7 @@
 using namespace cortex::_fw::nv;
 
 void Compare::gt(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Compare<T, ops::Gt><<<grid, kBlockSize>>>(x1.as<T>(), x2.as<T>(), x3.as<std::int32_t>(), x1.size());
@@ -20,7 +20,7 @@ void Compare::gt(const TensorAttribute &x1, const TensorAttribute &x2, TensorAtt
 }
 
 void Compare::lt(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Compare<T, ops::Lt><<<grid, kBlockSize>>>(x1.as<T>(), x2.as<T>(), x3.as<std::int32_t>(), x1.size());
@@ -28,7 +28,7 @@ void Compare::lt(const TensorAttribute &x1, const TensorAttribute &x2, TensorAtt
 }
 
 void Compare::ge(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Compare<T, ops::Ge><<<grid, kBlockSize>>>(x1.as<T>(), x2.as<T>(), x3.as<std::int32_t>(), x1.size());
@@ -36,7 +36,7 @@ void Compare::ge(const TensorAttribute &x1, const TensorAttribute &x2, TensorAtt
 }
 
 void Compare::le(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Compare<T, ops::Le><<<grid, kBlockSize>>>(x1.as<T>(), x2.as<T>(), x3.as<std::int32_t>(), x1.size());
@@ -44,7 +44,7 @@ void Compare::le(const TensorAttribute &x1, const TensorAttribute &x2, TensorAtt
 }
 
 void Compare::eq(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Compare<T, ops::Eq><<<grid, kBlockSize>>>(x1.as<T>(), x2.as<T>(), x3.as<std::int32_t>(), x1.size());
@@ -52,7 +52,7 @@ void Compare::eq(const TensorAttribute &x1, const TensorAttribute &x2, TensorAtt
 }
 
 void Compare::neq(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Compare<T, ops::Neq><<<grid, kBlockSize>>>(x1.as<T>(), x2.as<T>(), x3.as<std::int32_t>(), x1.size());

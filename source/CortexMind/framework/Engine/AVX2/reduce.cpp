@@ -16,7 +16,7 @@
 using namespace cortex::_fw::avx2;
 
 void reduce::sum(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         std::size_t i = 0;
         const std::size_t n = x1.size();
 
@@ -54,7 +54,7 @@ void reduce::sum(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 }
 
 void reduce::sum(const TensorAttribute &x1, TensorAttribute &x3, const std::size_t outer, const std::size_t dim, const std::size_t inner) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         if (inner == 1) {
             for (std::size_t i = 0; i < outer; ++i) {
                 const T* in = x1.as<T>() + i * dim;
@@ -127,14 +127,14 @@ void reduce::sum(const TensorAttribute &x1, TensorAttribute &x3, const std::size
 
 void reduce::mean(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
     sum(x1, x3);
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         x3.as<T>()[0] = static_cast<float>(x3.as<T>()[0]) / static_cast<float>(x1.size());
     });
 }
 
 void reduce::mean(const TensorAttribute &x1, TensorAttribute &x3, const std::size_t outer, const std::size_t dim, const std::size_t inner) noexcept {
     sum(x1, x3, outer, dim, inner);
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T> {
+    visit(x1.dtype(), [&]<tlx::tmtype_like T> {
         for (std::size_t i = 0; i < outer; ++i) {
             for (std::size_t j = 0; j < inner; ++j) {
                 const std::size_t idx = i * inner + j;
@@ -146,7 +146,7 @@ void reduce::mean(const TensorAttribute &x1, TensorAttribute &x3, const std::siz
 
 void reduce::variance(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
     mean(x1, x3);
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         const auto m = static_cast<float>(x3.as<T>()[0]);
         const vec8f vm = set1(m);
         const std::size_t n = x1.size();
@@ -194,7 +194,7 @@ void reduce::variance(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 
 void reduce::variance(const TensorAttribute &x1, TensorAttribute &x3, const std::size_t outer, const std::size_t dim, const std::size_t inner) noexcept {
     mean(x1, x3, outer, dim, inner);
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T> {
+    visit(x1.dtype(), [&]<tlx::tmtype_like T> {
         const T* in = x1.as<T>();
         T* out = x3.as<T>();
 
@@ -267,14 +267,14 @@ void reduce::variance(const TensorAttribute &x1, TensorAttribute &x3, const std:
 
 void reduce::stdv(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
     variance(x1, x3);
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         x3.as<T>()[0] = std::sqrt(static_cast<float>(x3.as<T>()[0]));
     });
 }
 
 void reduce::stdv(const TensorAttribute &x1, TensorAttribute &x3, const std::size_t outer, const std::size_t dim, const std::size_t inner) noexcept {
     variance(x1, x3, outer, dim, inner);
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T> {
+    visit(x1.dtype(), [&]<tlx::tmtype_like T> {
         for (std::size_t i = 0; i < outer * inner; ++i) {
             const auto variance = static_cast<float>(x3.as<T>()[i]);
             x3.as<T>()[i] = static_cast<T>(std::sqrt(variance));
@@ -283,7 +283,7 @@ void reduce::stdv(const TensorAttribute &x1, TensorAttribute &x3, const std::siz
 }
 
 void reduce::max(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         std::size_t i = 0;
         vec8f acc = avx2::set1(static_cast<T>(std::numeric_limits<float>::lowest()));
 
@@ -300,7 +300,7 @@ void reduce::max(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 }
 
 void reduce::max(const TensorAttribute &x1, TensorAttribute &x3, const std::size_t outer, const std::size_t dim, const std::size_t inner) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T> {
+    visit(x1.dtype(), [&]<tlx::tmtype_like T> {
         const T* in = x1.as<T>();
         T* out = x3.as<T>();
 
@@ -363,7 +363,7 @@ void reduce::max(const TensorAttribute &x1, TensorAttribute &x3, const std::size
 }
 
 void reduce::min(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         std::size_t i = 0;
         vec8f acc = avx2::set1(static_cast<T>(std::numeric_limits<float>::max()));
 
@@ -380,7 +380,7 @@ void reduce::min(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 }
 
 void reduce::min(const TensorAttribute &x1, TensorAttribute &x3, const std::size_t outer, const std::size_t dim, const std::size_t inner) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T> {
+    visit(x1.dtype(), [&]<tlx::tmtype_like T> {
         const T* in = x1.as<T>();
         T* out = x3.as<T>();
 
@@ -443,7 +443,7 @@ void reduce::min(const TensorAttribute &x1, TensorAttribute &x3, const std::size
 }
 
 void reduce::norm1(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         std::size_t i = 0;
         vec8f acc = zero();
 
@@ -461,7 +461,7 @@ void reduce::norm1(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 }
 
 void reduce::norm1(const TensorAttribute &x1, TensorAttribute &x3, const std::size_t outer, const std::size_t dim, const std::size_t inner) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T> {
+    visit(x1.dtype(), [&]<tlx::tmtype_like T> {
         const T* in = x1.as<T>();
         T* out = x3.as<T>();
 
@@ -533,7 +533,7 @@ void reduce::norm1(const TensorAttribute &x1, TensorAttribute &x3, const std::si
 }
 
 void reduce::norm2(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         std::size_t i = 0;
         vec8f acc = zero();
         for (; i + 8 <= x1.size(); i += 8) {
@@ -549,7 +549,7 @@ void reduce::norm2(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 }
 
 void reduce::norm2(const TensorAttribute &x1, TensorAttribute &x3, const std::size_t outer, const std::size_t dim, const std::size_t inner) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T> {
+    visit(x1.dtype(), [&]<tlx::tmtype_like T> {
         const T* in = x1.as<T>();
         T* out = x3.as<T>();
 
@@ -629,7 +629,7 @@ void reduce::norm2(const TensorAttribute &x1, TensorAttribute &x3, const std::si
 }
 
 void reduce::argmax(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         std::size_t i = 0;
         T best_v = x1.as<T>()[0];
         int bextIdx = 0;
@@ -656,7 +656,7 @@ void reduce::argmax(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
 }
 
 void reduce::argmin(const TensorAttribute &x1, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         std::size_t i = 0;
         T best_v = x1.as<T>()[0];
         int bextIdx = 0;

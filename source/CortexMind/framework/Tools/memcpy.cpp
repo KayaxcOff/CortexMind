@@ -6,7 +6,7 @@
 #if CXM_IS_CUDA_AVAILABLE
     #include <CortexMind/framework/Memory/transform.cuh>
 #endif //#if CXM_IS_CUDA_AVAILABLE
-#include <CortexMind/framework/Types/visit.hpp>
+#include <CortexMind/framework/Types/visit_i32.hpp>
 
 using namespace cortex::_fw;
 

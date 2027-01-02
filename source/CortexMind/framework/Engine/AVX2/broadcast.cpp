@@ -12,7 +12,7 @@
 using namespace cortex::_fw::avx2;
 
 void Broadcast::add(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         const auto sa   = expand_strides(x1.getShape(), x1.getStride(), x3.getShape());
         const auto sb   = expand_strides(x2.getShape(), x2.getStride(), x3.getShape());
         const auto plan = make_plan<3>(x3.getShape(), std::array{sa, sb, x3.getStride()});
@@ -21,7 +21,7 @@ void Broadcast::add(const TensorAttribute &x1, const TensorAttribute &x2, Tensor
 }
 
 void Broadcast::sub(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         const auto sa   = expand_strides(x1.getShape(), x1.getStride(), x3.getShape());
         const auto sb   = expand_strides(x2.getShape(), x2.getStride(), x3.getShape());
         const auto plan = make_plan<3>(x3.getShape(), std::array{sa, sb, x3.getStride()});
@@ -30,7 +30,7 @@ void Broadcast::sub(const TensorAttribute &x1, const TensorAttribute &x2, Tensor
 }
 
 void Broadcast::mul(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         const auto sa   = expand_strides(x1.getShape(), x1.getStride(), x3.getShape());
         const auto sb   = expand_strides(x2.getShape(), x2.getStride(), x3.getShape());
         const auto plan = make_plan<3>(x3.getShape(), std::array{sa, sb, x3.getStride()});
@@ -39,7 +39,7 @@ void Broadcast::mul(const TensorAttribute &x1, const TensorAttribute &x2, Tensor
 }
 
 void Broadcast::div(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         const auto sa   = expand_strides(x1.getShape(), x1.getStride(), x3.getShape());
         const auto sb   = expand_strides(x2.getShape(), x2.getStride(), x3.getShape());
         const auto plan = make_plan<3>(x3.getShape(), std::array{sa, sb, x3.getStride()});

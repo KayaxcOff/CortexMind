@@ -13,7 +13,7 @@
 using namespace cortex::_fw::nv;
 
 void Scalar::add(const TensorAttribute &x1, float value, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Scalar<T, ops::Add><<<grid, kBlockSize>>>(x1.as<T>(), static_cast<T>(value), x3.as<T>(), x1.size());
@@ -21,7 +21,7 @@ void Scalar::add(const TensorAttribute &x1, float value, TensorAttribute &x3) no
 }
 
 void Scalar::sub(const TensorAttribute &x1, float value, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Scalar<T, ops::Sub><<<grid, kBlockSize>>>(x1.as<T>(), static_cast<T>(value), x3.as<T>(), x1.size());
@@ -29,7 +29,7 @@ void Scalar::sub(const TensorAttribute &x1, float value, TensorAttribute &x3) no
 }
 
 void Scalar::mul(const TensorAttribute &x1, float value, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Scalar<T, ops::Mul><<<grid, kBlockSize>>>(x1.as<T>(), static_cast<T>(value), x3.as<T>(), x1.size());
@@ -37,7 +37,7 @@ void Scalar::mul(const TensorAttribute &x1, float value, TensorAttribute &x3) no
 }
 
 void Scalar::div(const TensorAttribute &x1, float value, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Scalar<T, ops::Div><<<grid, kBlockSize>>>(x1.as<T>(), static_cast<T>(value), x3.as<T>(), x1.size());
@@ -45,7 +45,7 @@ void Scalar::div(const TensorAttribute &x1, float value, TensorAttribute &x3) no
 }
 
 void Scalar::add(TensorAttribute &x1, float value) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Scalar<T, ops::Add><<<grid, kBlockSize>>>(x1.as<T>(), static_cast<T>(value), x1.size());
@@ -53,7 +53,7 @@ void Scalar::add(TensorAttribute &x1, float value) noexcept {
 }
 
 void Scalar::sub(TensorAttribute &x1, float value) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Scalar<T, ops::Sub><<<grid, kBlockSize>>>(x1.as<T>(), static_cast<T>(value), x1.size());
@@ -61,7 +61,7 @@ void Scalar::sub(TensorAttribute &x1, float value) noexcept {
 }
 
 void Scalar::mul(TensorAttribute &x1, float value) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Scalar<T, ops::Mul><<<grid, kBlockSize>>>(x1.as<T>(), static_cast<T>(value), x1.size());
@@ -69,7 +69,7 @@ void Scalar::mul(TensorAttribute &x1, float value) noexcept {
 }
 
 void Scalar::div(TensorAttribute &x1, float value) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
        int grid = grid_size(x1.size(), sizeOf(x1.dtype()));
 
         kernels::Scalar<T, ops::Div><<<grid, kBlockSize>>>(x1.as<T>(), static_cast<T>(value), x1.size());

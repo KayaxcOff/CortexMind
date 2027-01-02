@@ -13,7 +13,7 @@ TensorItem::TensorItem(const Tensor &tensor) : m_value(tensor.attr()) {}
 
 float TensorItem::operator()() const noexcept {
     float output;
-    visit_dtype(this->m_value.dtype(), [&]<tlx::tmtype_like T>{
+    visit(this->m_value.dtype(), [&]<tlx::tmtype_like T>{
         if (this->m_value.device() != DeviceType::kHOST) {
             output = static_cast<float>(this->m_value.as<T>()[0]);
         }

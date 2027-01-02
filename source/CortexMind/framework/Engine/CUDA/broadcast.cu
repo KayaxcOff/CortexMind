@@ -58,7 +58,7 @@ namespace {
 
     template<typename OpType>
     void dispatch(const TensorAttribute& x1, const TensorAttribute& x2, TensorAttribute& x3) {
-        visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T> {
+        visit(x1.dtype(), [&]<tlx::tmtype_like T> {
             run<T, OpType>(x1, x2, x3);
         });
     }

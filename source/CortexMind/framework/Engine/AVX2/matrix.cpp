@@ -14,43 +14,43 @@
 using namespace cortex::_fw::avx2;
 
 void matrix_t::add(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         kernels::Binary<T, ops::Add>(x1.as<T>(), x2.as<T>(), x3.as<T>(), x1.size());
     });
 }
 
 void matrix_t::sub(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         kernels::Binary<T, ops::Sub>(x1.as<T>(), x2.as<T>(), x3.as<T>(), x1.size());
     });
 }
 
 void matrix_t::mul(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         kernels::Binary<T, ops::Mul>(x1.as<T>(), x2.as<T>(), x3.as<T>(), x1.size());
     });
 }
 
 void matrix_t::div(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         kernels::Binary<T, ops::Div>(x1.as<T>(), x2.as<T>(), x3.as<T>(), x1.size());
     });
 }
 
 void matrix_t::max(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         kernels::Binary<T, ops::Max>(x1.as<T>(), x2.as<T>(), x3.as<T>(), x1.size());
     });
 }
 
 void matrix_t::min(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         kernels::Binary<T, ops::Min>(x1.as<T>(), x2.as<T>(), x3.as<T>(), x1.size());
     });
 }
 
 void matrix_t::matmul(const TensorAttribute &x1, const TensorAttribute &x2, TensorAttribute &x3) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         const auto xN = static_cast<std::size_t>(x1.getShape()[0]);
         const auto yN = static_cast<std::size_t>(x1.getShape()[1]);
         const auto zN = static_cast<std::size_t>(x2.getShape()[0]);
@@ -130,25 +130,25 @@ void matrix_t::matmul(const TensorAttribute &x1, const TensorAttribute &x2, Tens
 }
 
 void matrix_t::add(TensorAttribute &x1, const TensorAttribute &x2) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         kernels::Binary<T, ops::Add>(x1.as<T>(), x2.as<T>(), x1.size());
     });
 }
 
 void matrix_t::sub(TensorAttribute &x1, const TensorAttribute &x2) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         kernels::Binary<T, ops::Sub>(x1.as<T>(), x2.as<T>(), x1.size());
     });
 }
 
 void matrix_t::mul(TensorAttribute &x1, const TensorAttribute &x2) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         kernels::Binary<T, ops::Mul>(x1.as<T>(), x2.as<T>(), x1.size());
     });
 }
 
 void matrix_t::div(TensorAttribute &x1, const TensorAttribute &x2) noexcept {
-    visit_dtype(x1.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x1.dtype(), [&]<tlx::tmtype_like T>{
         kernels::Binary<T, ops::Div>(x1.as<T>(), x2.as<T>(), x1.size());
     });
 }

@@ -50,7 +50,7 @@ namespace {
 } //unnamed namespace
 
 void TensorInit::Value(TensorAttribute &x3, float value) noexcept {
-    visit_dtype(x3.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x3.dtype(), [&]<tlx::tmtype_like T>{
         if (x3.device() == DeviceType::kHOST) {
             set(x3.as<T>(), value, x3.size());
         } else {
@@ -62,7 +62,7 @@ void TensorInit::Value(TensorAttribute &x3, float value) noexcept {
 }
 
 void TensorInit::Random(TensorAttribute &x3, std::uint64_t seed) noexcept {
-    visit_dtype(x3.dtype(), [&]<tlx::tmtype_like T>{
+    visit(x3.dtype(), [&]<tlx::tmtype_like T>{
         if (x3.device() == DeviceType::kHOST) {
             random(x3.as<T>(), seed, x3.size());
         }
