@@ -3,11 +3,14 @@
 //
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
+#include <CortexMind/framework/Engine/AVX2/matrix.hpp>
 #include <CortexMind/framework/Engine/AVX2/scalar.hpp>
 #if CXM_IS_CUDA_AVAILABLE
+    #include <CortexMind/framework/Engine/CUDA/matrix.cuh>
     #include <CortexMind/framework/Engine/CUDA/scalar.cuh>
 #endif //#if CXM_IS_CUDA_AVAILABLE
 #include <CortexMind/framework/Engine/Disp/matrix.hpp>
+#include <CortexMind/framework/Tools/Except/helper.hpp>
 #include <CortexMind/framework/Tools/recursive.hpp>
 #include <tlx/utility.hpp>
 
@@ -43,13 +46,30 @@ namespace cortex {
 } //namespace cortex
 
 Tensor Tensor::operator+(const Tensor &other) const {
+    CXM_EXIT_IF(other.empty(), "Tensor is empty");
+    CXM_EXIT_IF(dtype() != other.dtype(), "Tensors dtype mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Tensors device mismatch");
+
     Tensor output(shape(), dtype(), device(), isRequired());
 
     const auto attr1 = attr();
     const auto attr2 = other.attr();
     auto attr3 = output.attr();
 
-    Matrix::add(attr1, attr2, attr3);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::matrix_t::add(attr1, attr2, attr3);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Matrix::add(attr1, attr2, attr3);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     if (output.isRequired()) {}
 
@@ -57,11 +77,30 @@ Tensor Tensor::operator+(const Tensor &other) const {
 }
 
 Tensor Tensor::operator-(const Tensor &other) const {
+    CXM_EXIT_IF(other.empty(), "Tensor is empty");
+    CXM_EXIT_IF(dtype() != other.dtype(), "Tensors dtype mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Tensors device mismatch");
+
     Tensor output(shape(), dtype(), device(), isRequired());
 
     const auto attr1 = attr();
     const auto attr2 = other.attr();
     auto attr3 = output.attr();
+
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::matrix_t::sub(attr1, attr2, attr3);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Matrix::sub(attr1, attr2, attr3);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     if (output.isRequired()) {}
 
@@ -69,13 +108,30 @@ Tensor Tensor::operator-(const Tensor &other) const {
 }
 
 Tensor Tensor::operator*(const Tensor &other) const {
+    CXM_EXIT_IF(other.empty(), "Tensor is empty");
+    CXM_EXIT_IF(dtype() != other.dtype(), "Tensors dtype mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Tensors device mismatch");
+
     Tensor output(shape(), dtype(), device(), isRequired());
 
     const auto attr1 = attr();
     const auto attr2 = other.attr();
     auto attr3 = output.attr();
 
-    Matrix::mul(attr1, attr2, attr3);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::matrix_t::mul(attr1, attr2, attr3);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Matrix::mul(attr1, attr2, attr3);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     if (output.isRequired()) {}
 
@@ -83,13 +139,30 @@ Tensor Tensor::operator*(const Tensor &other) const {
 }
 
 Tensor Tensor::operator/(const Tensor &other) const {
+    CXM_EXIT_IF(other.empty(), "Tensor is empty");
+    CXM_EXIT_IF(dtype() != other.dtype(), "Tensors dtype mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Tensors device mismatch");
+
     Tensor output(shape(), dtype(), device(), isRequired());
 
     const auto attr1 = attr();
     const auto attr2 = other.attr();
     auto attr3 = output.attr();
 
-    Matrix::div(attr1, attr2, attr3);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::matrix_t::div(attr1, attr2, attr3);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Matrix::div(attr1, attr2, attr3);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     if (output.isRequired()) {}
 
@@ -97,37 +170,105 @@ Tensor Tensor::operator/(const Tensor &other) const {
 }
 
 Tensor &Tensor::operator+=(const Tensor &other) noexcept {
+    CXM_EXIT_IF(empty() || other.empty(), "Tensor is empty");
+    CXM_EXIT_IF(dtype() != other.dtype(), "Tensors dtype mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Tensors device mismatch");
+
     auto attr1 = attr();
     const auto attr2 = other.attr();
 
-    Matrix::add(attr1, attr2);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::matrix_t::add(attr1, attr2);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Matrix::add(attr1, attr2);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     return *this;
 }
 
 Tensor &Tensor::operator-=(const Tensor &other) noexcept {
+    CXM_EXIT_IF(empty() || other.empty(), "Tensor is empty");
+    CXM_EXIT_IF(dtype() != other.dtype(), "Tensors dtype mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Tensors device mismatch");
+
     auto attr1 = attr();
     const auto attr2 = other.attr();
 
-    Matrix::sub(attr1, attr2);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::matrix_t::sub(attr1, attr2);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Matrix::sub(attr1, attr2);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     return *this;
 }
 
 Tensor &Tensor::operator*=(const Tensor &other) noexcept {
+    CXM_EXIT_IF(empty() || other.empty(), "Tensor is empty");
+    CXM_EXIT_IF(dtype() != other.dtype(), "Tensors dtype mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Tensors device mismatch");
+
     auto attr1 = attr();
     const auto attr2 = other.attr();
 
-    Matrix::mul(attr1, attr2);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::matrix_t::mul(attr1, attr2);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Matrix::mul(attr1, attr2);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     return *this;
 }
 
 Tensor &Tensor::operator/=(const Tensor &other) noexcept {
+    CXM_EXIT_IF(empty() || other.empty(), "Tensor is empty");
+    CXM_EXIT_IF(dtype() != other.dtype(), "Tensors dtype mismatch");
+    CXM_EXIT_IF(device() != other.device(), "Tensors device mismatch");
+
     auto attr1 = attr();
     const auto attr2 = other.attr();
 
-    Matrix::div(attr1, attr2);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::matrix_t::div(attr1, attr2);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Matrix::div(attr1, attr2);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     return *this;
 }

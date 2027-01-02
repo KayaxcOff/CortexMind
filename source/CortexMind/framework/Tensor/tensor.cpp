@@ -318,6 +318,34 @@ Tensor Tensor::sin() const {
             break;
     }
 
+    if (output.isRequired()) {}
+
+    return output;
+}
+
+Tensor Tensor::cos() const {
+    Tensor output(shape(), dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    auto attr3 = output.attr();
+
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::wise::cos(attr1, attr3);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::ElementWise::cos(attr1, attr3);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
+
+    if (output.isRequired()) {}
+
     return output;
 }
 
