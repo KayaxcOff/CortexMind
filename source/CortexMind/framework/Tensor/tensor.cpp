@@ -3,21 +3,16 @@
 //
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
-#include <CortexMind/framework/Engine/AVX2/reduce.hpp>
 #include <CortexMind/framework/Engine/AVX2/wise.hpp>
 #if CXM_IS_CUDA_AVAILABLE
     #include <CortexMind/framework/Engine/CUDA/element_wise.cuh>
-    #include <CortexMind/framework/Engine/CUDA/reduce.cuh>
 #endif //#if CXM_IS_CUDA_AVAILABLE
 #include <CortexMind/framework/Gradient/operations.hpp>
-#if CXM_IS_CUDA_AVAILABLE
-    #include <CortexMind/framework/Memory/transform.cuh>
-#endif //#if CXM_IS_CUDA_AVAILABLE
 #include <CortexMind/framework/Tools/Except/helper.hpp>
 #include <CortexMind/framework/Tools/cast.hpp>
+#include <CortexMind/framework/Tools/memcpy.hpp>
 #include <CortexMind/framework/Tools/set.hpp>
 #include <CortexMind/framework/Types/size.hpp>
-#include <CortexMind/framework/Types/visit.hpp>
 #include <tlx/utility.hpp>
 
 using namespace cortex::_fw;
@@ -180,46 +175,6 @@ void Tensor::unrequire() noexcept {
     this->m_require = false;
 }
 
-Tensor Tensor::sum() const {
-    Tensor output({1}, dtype(), device(), isRequired());
-
-    const auto attr1 = attr();
-    auto attr3 = output.attr();
-
-    if (device() == DeviceType::kHOST) {
-        avx2::reduce::sum(attr1, attr3);
-    } else {
-        #if CXM_IS_CUDA_AVAILABLE
-            _fw::nv::reduce::sum(attr1, attr3);
-        #endif //#if CXM_IS_CUDA_AVAILABLE
-    }
-
-    if (output.isRequired()) {
-        output.flow_ = std::make_shared<meta::Sum>(pack());
-    }
-
-    return output;
-}
-
-Tensor Tensor::mean() const {
-    Tensor output({1}, dtype(), device(), isRequired());
-
-    const auto attr1 = attr();
-    auto attr3 = output.attr();
-
-    if (device() == DeviceType::kHOST) {
-        avx2::reduce::mean(attr1, attr3);
-    } else {
-        #if CXM_IS_CUDA_AVAILABLE
-            _fw::nv::reduce::mean(attr1, attr3);
-        #endif //#if CXM_IS_CUDA_AVAILABLE
-    }
-
-    if (output.isRequired()) {}
-
-    return output;
-}
-
 Tensor Tensor::transpose() const {
     CXM_EXIT_IF(rank() < 2, "Tensor's dimension must be min 2");
 
@@ -271,12 +226,19 @@ Tensor Tensor::log() const {
     const auto attr1 = attr();
     auto attr3 = output.attr();
 
-    if (device() == DeviceType::kHOST) {
-        avx2::wise::log(attr1, attr3);
-    } else {
-        #if CXM_IS_CUDA_AVAILABLE
-            _fw::nv::ElementWise::log(attr1, attr3);
-        #endif //#if CXM_IS_CUDA_AVAILABLE
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::wise::log(attr1, attr3);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::ElementWise::log(attr1, attr3);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
     }
 
     if (output.isRequired()) {}
@@ -290,15 +252,71 @@ Tensor Tensor::exp() const {
     const auto attr1 = attr();
     auto attr3 = output.attr();
 
-    if (device() == DeviceType::kHOST) {
-        avx2::wise::exp(attr1, attr3);
-    } else {
-        #if CXM_IS_CUDA_AVAILABLE
-            _fw::nv::ElementWise::exp(attr1, attr3);
-        #endif //#if CXM_IS_CUDA_AVAILABLE
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::wise::exp(attr1, attr3);
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::ElementWise::exp(attr1, attr3);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
     }
 
     if (output.isRequired()) {}
+
+    return output;
+}
+
+Tensor Tensor::erf() const {
+    Tensor output(shape(), dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    auto attr3 = output.attr();
+
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::wise::erf(attr1, attr3);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::ElementWise::erf(attr1, attr3);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
+
+    if (output.isRequired()) {}
+
+    return output;
+}
+
+Tensor Tensor::sin() const {
+    Tensor output(shape(), dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    auto attr3 = output.attr();
+
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::wise::sin(attr1, attr3);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::ElementWise::sin(attr1, attr3);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     return output;
 }
@@ -318,13 +336,7 @@ Tensor Tensor::asdevice(const DeviceType item) const {
         const auto attr1 = attr();
         auto attr3 = output.attr();
 
-        visit_dtype(dtype(), [&]<tlx::tmtype_like T>{
-            if (item == DeviceType::kHOST) {
-                transform::download(attr3.as<T>(), attr1.as<T>(), this->storage_->size());
-            } else {
-                transform::upload(attr3.as<T>(), attr1.as<T>(), this->storage_->size());
-            }
-        });
+        memcpy(attr1, attr3, this->storage_->size(), item);
 
         if (isRequired()) {
             output.gradient_ = std::make_shared<Tensor>(this->gradient_->asdevice(item));

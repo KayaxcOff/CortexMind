@@ -12,6 +12,7 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Engine/AVX2/reduce.cpp
         source/CortexMind/framework/Engine/AVX2/scalar.cpp
         source/CortexMind/framework/Engine/AVX2/wise.cpp
+        source/CortexMind/framework/Engine/Disp/element_wise.cpp
         source/CortexMind/framework/Engine/Disp/matrix.cpp
         source/CortexMind/framework/Engine/Disp/scalar.cpp
         source/CortexMind/framework/Gradient/flow.cpp
@@ -42,6 +43,8 @@ add_library(CortexMind STATIC
         source/CortexMind/framework/Tools/Except/string.cpp
         source/CortexMind/framework/Tools/broadcast.cpp
         source/CortexMind/framework/Tools/cast.cpp
+        source/CortexMind/framework/Tools/memcpy.cpp
+        source/CortexMind/framework/Tools/recursive.cpp
         source/CortexMind/framework/Tools/set.cpp
         source/CortexMind/framework/Tools/string.cpp
         source/CortexMind/framework/Types/operator.cpp

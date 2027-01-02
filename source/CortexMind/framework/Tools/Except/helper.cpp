@@ -13,8 +13,6 @@
 using namespace cortex::_fw;
 
 namespace {
-    constexpr std::int32_t kExitCode = 1;
-
     Terminal terminal;
 } //unnamed namespace
 

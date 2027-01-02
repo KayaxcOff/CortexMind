@@ -12,13 +12,11 @@
 #include <CortexMind/framework/Storage/storage.hpp>
 #include <CortexMind/framework/Tensor/attribute.hpp>
 #include <CortexMind/framework/Tensor/item.hpp>
-#include <CortexMind/framework/Types/visit.hpp>
 #include <CortexMind/framework/Types/type.hpp>
 #include <array>
 #include <initializer_list>
 #include <memory>
 #include <span>
-#include <ostream>
 
 namespace cortex {
     class Tensor {

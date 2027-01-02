@@ -15,8 +15,8 @@ int main() {
     x1.rand();
 
     std::cout << "Tensor:\n" << x1 << std::endl;
-    std::cout << "Exp (CPU):\n" << x1.exp() << std::endl;
-    std::cout << "Exp (GPU):\n" << x1.asdevice(cuda).exp().asdevice(host) << std::endl;
+    std::cout << "Erf (CPU):\n" << x1.erf() << std::endl;
+    std::cout << "Erf (GPU):\n" << x1.asdevice(cuda).erf().asdevice(host) << std::endl;
 
     return 0;
 }

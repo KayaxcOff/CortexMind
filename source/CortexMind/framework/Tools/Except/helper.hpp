@@ -7,7 +7,7 @@
 
 #include <CortexMind/framework/Tools/Except/level.hpp>
 #if CXM_IS_CUDA_AVAILABLE
-    #include <cuda_runtime.h>
+    #include <driver_types.h>
 #endif //#if CXM_IS_CUDA_AVAILABLE
 #include <source_location>
 #include <string>

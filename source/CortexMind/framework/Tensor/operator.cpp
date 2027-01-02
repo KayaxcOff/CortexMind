@@ -3,61 +3,26 @@
 //
 
 #include "CortexMind/framework/Tensor/tensor.hpp"
+#include <CortexMind/framework/Engine/AVX2/scalar.hpp>
+#if CXM_IS_CUDA_AVAILABLE
+    #include <CortexMind/framework/Engine/CUDA/scalar.cuh>
+#endif //#if CXM_IS_CUDA_AVAILABLE
 #include <CortexMind/framework/Engine/Disp/matrix.hpp>
-#include <CortexMind/framework/Engine/Disp/scalar.hpp>
-#include <CortexMind/framework/Types/visit.hpp>
-#include <tlx/concepts.hpp>
+#include <CortexMind/framework/Tools/recursive.hpp>
 #include <tlx/utility.hpp>
 
 using namespace cortex::_fw;
 using namespace cortex;
 
-namespace {
-    template<typename T>
-    void TensorRecursive(std::ostream& os, const T* data, const tlx::vec<std::int64_t, MAX_DIMS>& shape, const tlx::vec<std::int64_t, MAX_DIMS>& stride, const std::size_t ndim, const std::size_t dim, const std::int64_t offset) {
-        os << "[";
-
-        for (std::size_t i = 0; i < shape[dim]; ++i) {
-            if (i > 0) {
-                os << ",";
-            }
-
-            if (dim == 0 && i > 0) {
-                os << "\n ";
-            }
-
-            const auto currOffset = offset + i * stride[dim];
-
-            if (dim + 1 == ndim) {
-                os << data[currOffset];
-            } else {
-                TensorRecursive(os, data, shape, stride, ndim, dim + 1, currOffset);
-            }
-        }
-
-        os << "]";
-    }
-} //unnamed namespace
-
 namespace cortex {
     std::ostream &operator<<(std::ostream &os, const Tensor& t) {
-        const auto attr = t.attr();
-        visit_dtype(t.dtype(), [&]<tlx::ttype_like T> {
-            if (t.rank() == 0) {
-                os << attr.as<T>()[0];
-                return;
-            }
+        CXM_EXIT_IF(t.empty(), "Tensor is empty");
 
-            TensorRecursive(
-                os,
-                attr.as<T>(),
-                attr.getShape(),
-                attr.getStride(),
-                t.rank(),
-                0,
-                0
-            );
-        });
+        const auto attr = t.attr();
+        if (t.rank() == 0) {
+            return os;
+        }
+        TensorRecursivePrint(os, attr, 0, 0);
 
         return os;
     }
@@ -97,8 +62,6 @@ Tensor Tensor::operator-(const Tensor &other) const {
     const auto attr1 = attr();
     const auto attr2 = other.attr();
     auto attr3 = output.attr();
-
-    Matrix::sub(attr1, attr2, attr3);
 
     if (output.isRequired()) {}
 
@@ -175,7 +138,20 @@ Tensor Tensor::operator+(const float value) const {
     const auto attr1 = attr();
     auto attr3 = output.attr();
 
-    Scalar::add(attr1, value, attr3);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::ScalarOp::add(attr1, value, attr3);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Scalar::add(attr1, value, attr3);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     return output;
 }
@@ -186,7 +162,20 @@ Tensor Tensor::operator-(const float value) const {
     const auto attr1 = attr();
     auto attr3 = output.attr();
 
-    Scalar::sub(attr1, value, attr3);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::ScalarOp::sub(attr1, value, attr3);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Scalar::sub(attr1, value, attr3);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     return output;
 }
@@ -197,7 +186,20 @@ Tensor Tensor::operator*(const float value) const {
     const auto attr1 = attr();
     auto attr3 = output.attr();
 
-    Scalar::mul(attr1, value, attr3);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::ScalarOp::mul(attr1, value, attr3);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Scalar::mul(attr1, value, attr3);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     return output;
 }
@@ -208,7 +210,20 @@ Tensor Tensor::operator/(const float value) const {
     const auto attr1 = attr();
     auto attr3 = output.attr();
 
-    Scalar::div(attr1, value, attr3);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::ScalarOp::div(attr1, value, attr3);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Scalar::div(attr1, value, attr3);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     return output;
 }
@@ -216,7 +231,20 @@ Tensor Tensor::operator/(const float value) const {
 Tensor &Tensor::operator+=(const float value) noexcept {
     auto attr1 = attr();
 
-    Scalar::add(attr1, value);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::ScalarOp::add(attr1, value);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Scalar::add(attr1, value);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     return *this;
 }
@@ -224,7 +252,20 @@ Tensor &Tensor::operator+=(const float value) noexcept {
 Tensor &Tensor::operator-=(const float value) noexcept {
     auto attr1 = attr();
 
-    Scalar::sub(attr1, value);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::ScalarOp::sub(attr1, value);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Scalar::sub(attr1, value);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     return *this;
 }
@@ -232,7 +273,20 @@ Tensor &Tensor::operator-=(const float value) noexcept {
 Tensor &Tensor::operator*=(const float value) noexcept {
     auto attr1 = attr();
 
-    Scalar::mul(attr1, value);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::ScalarOp::mul(attr1, value);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Scalar::mul(attr1, value);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     return *this;
 }
@@ -240,7 +294,20 @@ Tensor &Tensor::operator*=(const float value) noexcept {
 Tensor &Tensor::operator/=(const float value) noexcept {
     auto attr1 = attr();
 
-    Scalar::div(attr1, value);
+    switch (device()) {
+        case DeviceType::kHOST: {
+            avx2::ScalarOp::div(attr1, value);
+            break;
+        }
+        case DeviceType::kCUDA: {
+            #if CXM_IS_CUDA_AVAILABLE
+                nv::Scalar::div(attr1, value);
+            #endif //#if CXM_IS_CUDA_AVAILABLE
+            break;
+        }
+        default:
+            break;
+    }
 
     return *this;
 }
