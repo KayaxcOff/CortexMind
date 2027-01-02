@@ -10,38 +10,36 @@
 using namespace cortex;
 
 int main() {
-    const Tensor x1({3, 2}, f16);
-    const Tensor x2({3, 2}, f16);
-    const Tensor x3({3, 2}, f16);
+    const Tensor x1({5, 4}, bf16);
 
-    x1.rand(2.f);
-    x2.rand(3.f);
-    x3.rand(2.f);
+    x1.rand();
 
-    std::cout << "Tensor 1:\n" << x1 << std::endl;
-    std::cout << "Tensor 2:\n" << x2 << std::endl;
-    std::cout << "Tensor 3:\n" << x3 << std::endl;
-
-    const auto x4 = x1.asdevice(cuda) + x2.asdevice(cuda) - x3.asdevice(cuda);
-
-    std::cout << "Result:\n" << x4.asdevice(host) << std::endl;
+    std::cout << "Tensor:\n" << x1 << std::endl;
+    std::cout << "Exp (CPU):\n" << x1.exp() << std::endl;
+    std::cout << "Exp (GPU):\n" << x1.asdevice(cuda).exp().asdevice(host) << std::endl;
 
     return 0;
 }
 /*
 D:\software\c++\CortexMind\cmake-build-debug-visual-studio\tests\CortexMindTest.exe --gtest_color=no
-Testing started at 18:24 ...
-Tensor 1:
-[[0.161499,0.186523],
- [0.204590,0.022980],
- [0.010498,0.737793]]
-Tensor 2:
-[[0.967773,0.601074],
- [0.640137,0.853027],
- [0.406006,0.994629]]
-Result:
-[[1.128906,0.787598],
- [0.844727,0.875977],
- [0.416504,1.732422]]
+Testing started at 10:24 ...
+Tensor:
+[[0.562500,0.050781,0.322266,0.757812],
+ [0.601562,0.859375,0.147461,0.691406],
+ [0.045410,0.691406,0.730469,0.734375],
+ [0.425781,0.703125,0.617188,0.738281],
+ [0.878906,0.937500,0.703125,0.294922]]
+Exp (CPU):
+[[1.757812,1.054688,1.382812,2.140625],
+ [1.828125,2.359375,1.156250,2.000000],
+ [1.046875,2.000000,2.078125,2.078125],
+ [1.531250,2.015625,1.851562,2.093750],
+ [2.406250,2.546875,2.015625,1.343750]]
+Exp (GPU):
+[[1.757812,1.054688,1.382812,2.140625],
+ [1.828125,2.359375,1.156250,2.000000],
+ [1.046875,2.000000,2.078125,2.078125],
+ [1.531250,2.015625,1.851562,2.093750],
+ [2.406250,2.546875,2.015625,1.343750]]
 Process finished with exit code 0
 */

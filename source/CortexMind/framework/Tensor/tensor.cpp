@@ -298,6 +298,25 @@ Tensor Tensor::log() const {
     return output;
 }
 
+Tensor Tensor::exp() const {
+    Tensor output(shape(), dtype(), device(), isRequired());
+
+    const auto attr1 = attr();
+    auto attr3 = output.attr();
+
+    if (device() == DeviceType::kHOST) {
+        avx2::wise::exp(attr1, attr3);
+    } else {
+        #if CXM_IS_CUDA_AVAILABLE
+            _fw::nv::ElementWise::exp(attr1, attr3);
+        #endif //#if CXM_IS_CUDA_AVAILABLE
+    }
+
+    if (output.isRequired()) {}
+
+    return output;
+}
+
 Tensor Tensor::asdevice(const DeviceType item) const {
     if (device() == item) {
         return *this;
