@@ -20,18 +20,6 @@
 #include <CortexMind/framework/Types/visit.hpp>
 #include <tlx/utility.hpp>
 
-namespace {
-    [[nodiscard]]
-    std::size_t numel(const tlx::vec<std::int64_t, MAX_DIMS>& shape) noexcept {
-        std::size_t output = 1;
-
-        for (const auto& item : shape) {
-            output *= item;
-        }
-        return output;
-    }
-} //unnamed namespace
-
 using namespace cortex::_fw;
 using namespace cortex;
 
@@ -250,8 +238,6 @@ Tensor Tensor::transpose() const {
 }
 
 Tensor Tensor::reshape(const tlx::vec<std::int64_t, 5> &_shape) const {
-    CXM_EXIT_IF(size() != numel(_shape), "Tensor's new shape causes different num of elements");
-
     Tensor output(*this);
 
     output.m_shape = this->m_shape.reshape(_shape);

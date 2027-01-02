@@ -3,6 +3,7 @@
 //
 
 #include "CortexMind/framework/Shape/shape.hpp"
+#include <CortexMind/framework/Tools/Except/helper.hpp>
 
 using namespace cortex::_fw;
 
@@ -23,6 +24,16 @@ namespace {
             output[i - 1] = output[i] * shape[i];
         }
 
+        return output;
+    }
+
+    [[nodiscard]]
+    std::size_t numel(const tlx::vec<std::int64_t, MAX_DIMS>& shape) noexcept {
+        std::size_t output = 1;
+
+        for (const auto& item : shape) {
+            output *= item;
+        }
         return output;
     }
 } //unnamed namespace
@@ -87,6 +98,8 @@ TensorShape TensorShape::slice(const std::size_t dim, const std::int64_t start, 
 }
 
 TensorShape TensorShape::reshape(tlx::vec<std::int64_t, 5> shape) const noexcept {
+    CXM_EXIT_IF(numel(this->m_shape) != numel(shape), "Element count with new shape is different");
+
     TensorShape output;
 
     output.m_shape = tlx::move(shape);
